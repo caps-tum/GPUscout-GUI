@@ -25,7 +25,8 @@ export class Analysis {
         kernel,
         occurrenceConstructor = (o) => new Occurrence(o),
         binaryMapping,
-        binaryLines
+        binaryLines,
+        vendor
     ) {
         /**
          * The name of the kernel this analysis belongs to
@@ -95,7 +96,8 @@ export class Analysis {
                 }
                 occurrence.sourceFile = binaryMapping[binaryLineNumber][0];
                 occurrence.binaryLine = binaryLines.find((l) => l.address === binaryLineNumber);
-                this._occurrences.push(occurrenceConstructor(occurrence));
+                const occurrenceData = vendor === 'amd' ? { ...occurrence, vendor } : occurrence;
+                this._occurrences.push(occurrenceConstructor(occurrenceData));
             }
         }
     }

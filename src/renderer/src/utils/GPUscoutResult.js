@@ -239,7 +239,8 @@ export class GPUscoutResult {
                     kernel,
                     analysisDefinition.occurrence_constructor,
                     binaryMapping,
-                    binaryLines
+                    binaryLines,
+                    this._vendor
                 );
             }
         }
