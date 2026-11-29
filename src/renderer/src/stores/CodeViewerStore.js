@@ -209,6 +209,8 @@ export const useCodeViewerStore = defineStore('codeViewer', () => {
         for (const occurrence of currentOccurrences.value) {
             const color = occurrence.isWarning ? CODE_STYLES.HIGHLIGHTED_LINE_OCCURRENCE : CODE_STYLES.HIGHLIGHTED_LINE_INFO;
             highlightedSourceLines.value[occurrence.sourceLineNumber] = color;
+            // Deal with cases where source line without valid pc_offset
+            if (occurrence.binaryLineNumber === undefined) continue;
             highlightedBinaryLines.value[occurrence.binaryLineNumber] = color;
             // Highlight the instruction
             highlightedBinaryTokens.value[occurrence.binaryLineNumber] = {};
@@ -234,8 +236,10 @@ export const useCodeViewerStore = defineStore('codeViewer', () => {
             }
             return;
         } else {
+            const address = currentOccurrences.value[0].binaryLineNumber;
+            if (address === undefined) return;
             if (currentView.value === CODE_TYPE.SOURCE_CODE) {
-                scrollToBinaryLines.value.push(currentOccurrences.value[0].binaryLineNumber);
+                scrollToBinaryLines.value.push(address);
             }
         }
 
