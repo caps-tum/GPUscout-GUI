@@ -7,7 +7,12 @@ Author: Tobias Stuckenberger
     <div v-if="node.spaceAbove"></div>
     <div
         class="grid grid-cols-1 whitespace-pre-line rounded bg-primary px-2 py-1 text-center text-sm text-background"
-        :style="{ gridRow: `auto / span ${node.rowSpan}` }"
+        :style="{
+            gridRow: `auto / span ${node.rowSpan}`,
+            gridTemplateRows: compact ? `repeat(${node.content.length}, max-content)` : undefined,
+            alignContent: compact ? 'center' : undefined,
+            rowGap: compact ? '4px' : undefined
+        }"
         :class="getDynStyle()"
     >
         <template v-for="entry of node.content" :key="entry">
@@ -24,15 +29,16 @@ const props = defineProps({
     node: Node,
     analysisData: Analysis,
     comparisonAnalysisData: Analysis,
-    large: Boolean
+    large: Boolean,
+    compact: Boolean
 });
 
 /**
  * @returns {String} The style classes of the node
  */
 function getDynStyle() {
-    const large = props.large ? 'min-w-28 !p-2' : 'min-w-20';
-    return `grid-rows-${props.node.content.length} ${large}`;
+    const size = props.large ? 'min-w-28 !p-2' : 'min-w-20';
+    return props.compact ? size : `grid-rows-${props.node.content.length} ${size}`;
 }
 
 /**
