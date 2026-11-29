@@ -121,7 +121,9 @@ export const useDataStore = defineStore('data', () => {
             .getAnalysis(analysis, currentKernel.value)
             .getOccurrences();
 
-        codeViewerStore.setCurrentBinary(ANALYSIS[analysis].use_sass ? CODE_TYPE.SASS_CODE : CODE_TYPE.PTX_CODE);
+        // For AMD assemble is shown for all analysis
+        const showAssembly = result.getVendor() === 'amd' || ANALYSIS[analysis].use_sass;
+        codeViewerStore.setCurrentBinary(showAssembly ? CODE_TYPE.SASS_CODE : CODE_TYPE.PTX_CODE);
         codeViewerStore.setSassRegisterVisibility(ANALYSIS[analysis].display_live_registers);
         codeViewerStore.updateSelectedLine();
         codeViewerStore.setOccurrenceLines(
