@@ -60,6 +60,7 @@ Author: Tobias Stuckenberger
                         :current-view="currentView"
                         :selected-occurrences="selectedOccurrences"
                         :show-live-registers="displayLiveRegisters && codeType === CODE_TYPE.SASS_CODE"
+                        :wide-address="vendor === 'amd' && codeType === CODE_TYPE.SASS_CODE"
                     />
                 </div>
             </div>
