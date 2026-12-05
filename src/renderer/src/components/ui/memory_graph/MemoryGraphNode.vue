@@ -103,7 +103,7 @@ function getTopologyString(title, analysisData) {
         return `${Math.ceil(analysisData.getTopologyMetric('l1_data_cache/size'))}${analysisData.getTopologyMetric('l1_data_cache/size_unit')}`;
     } else if (title.includes('L2')) {
         return `${Math.ceil(analysisData.getTopologyMetric('l2_data_cache/size'))}${analysisData.getTopologyMetric('l2_data_cache/size_unit')}`;
-    } else if (title.includes('DRAM')) {
+    } else if (title.includes('Device Memory')) {
         return `${Math.ceil(analysisData.getTopologyMetric('main_memory/size'))}${analysisData.getTopologyMetric('main_memory/size_unit')}`;
     }
     return '';

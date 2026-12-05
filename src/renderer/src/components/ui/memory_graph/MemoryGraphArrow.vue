@@ -26,8 +26,9 @@ Author: Tobias Stuckenberger
                 v-if="arrow.metricBottom"
                 class="whitespace-nowrap border-t border-black px-2 pt-1 text-center text-sm text-text"
                 :class="getArrowClass(true)"
-                v-html="(comparisonAnalysisData !== undefined ? getTitle(true, true) + ' vs ' : '') + getTitle(false, true)"
-            ></div>
+            >
+                <span v-html="(comparisonAnalysisData !== undefined ? getTitle(true, true) + ' vs ' : '') + getTitle(false, true)"></span>
+            </div>
             <div v-else class="border-t border-black px-2 pt-1"></div>
         </template>
     </div>
@@ -55,17 +56,21 @@ function getTitle(comparison = false, useBottomMetric = false) {
     if (comparison && !props.comparisonAnalysisData) return '';
     if (useBottomMetric && !props.arrow.metricBottom) return '';
     const metric = useBottomMetric ? props.arrow.metricBottom : props.arrow.metric;
+    // Unlabeled arrows show activity paths without inventing request counts.
+    if (!metric) return '';
     const metricData = getMetricsData(metric);
+    // Use the configured calculation when the metric is derived.
+    const getValue = (analysis) => metricData.value ? metricData.value(analysis) : analysis.getMetric(metric);
     // If the comparison analysis data is available, use it to get the metric value. Otherwise, use the main analysis data.
     if (comparison) {
-        const comparisonValue = props.comparisonAnalysisData.getMetric(metric);
+        const comparisonValue = getValue(props.comparisonAnalysisData);
         return formatMetricValue(metricData, comparisonValue);
     }
-    const value = props.analysisData.getMetric(metric);
+    const value = getValue(props.analysisData);
     const formattedValue = formatMetricValue(metricData, value);
     if (!props.comparisonAnalysisData)
         return formattedValue;
-    const comparisonValue = props.comparisonAnalysisData.getMetric(metric);
+    const comparisonValue = getValue(props.comparisonAnalysisData);
     // Missing values must not participate in ordering comparisons.
     if (!Number.isFinite(value) || !Number.isFinite(comparisonValue))
         return formattedValue;

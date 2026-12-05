@@ -11,9 +11,10 @@ Author: Tobias Stuckenberger
                     v-if="analysisData"
                     :analysis-data="analysisData"
                     :comparison-analysis-data="comparisonAnalysisData"
-                    :graph="MEMORY_GRAPH_DEFINITION.complete"
+                    :graph="completeGraph"
                     :expanded="true"
                     :no-background="true"
+                    :fit-popup="vendor === 'amd'"
                 />
             </div>
             <div class="whitespace-pre-line" v-html="HELP_TEXTS.memory_graph"></div>
@@ -30,7 +31,7 @@ import { MEMORY_GRAPH_DEFINITION } from '../../../../config/memory_graphs';
 import { HELP_TEXTS } from '../../../../config/help_texts';
 
 const dataStore = useDataStore();
-
+// Select the complete graph and its explanation for the current GPU vendor.
 const currentKernel = computed(() => dataStore.getCurrentKernel);
 
 // Get the analysis data for the current kernel(instead of hardcoding the analysis name) 

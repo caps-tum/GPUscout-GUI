@@ -5,11 +5,14 @@ Displays what is configured in the analysis configuration or a default metric se
 Author: Tobias Stuckenberger
 -->
 <template>
-    <div v-if="ANALYSIS[analysis]?.metrics" class="flex h-full flex-row gap-2">
-        <template v-for="(section, index) of ANALYSIS[analysis].metrics" :key="section">
+    <div v-if="metricSections" class="flex h-full flex-row gap-2">
+        <template v-for="(section, index) of metricSections" :key="section">
             <MemoryGraph
                 v-if="section.type === METRIC_SECTION_TYPE.GRAPH"
                 :title="section.title"
+                :hint="section.hint"
+                :help-title="section.help_title"
+                :help-text="section.help_text"
                 :graph="section.graph"
                 :analysis-data="analysisData"
                 :comparison-analysis-data="comparisonAnalysisData"
@@ -20,6 +23,8 @@ Author: Tobias Stuckenberger
                 v-else-if="section.type === METRIC_SECTION_TYPE.LIST"
                 :title="section.title"
                 :hint="section.hint"
+                :help-title="section.help_title"
+                :help-text="section.help_text"
                 :metrics="section.metrics.map((m) => m.name)"
                 :values="section.metrics.map((m) => m.value || ((analysis, metric) => analysis.getMetric(metric)))"
                 :secondary-values="section.metrics.map((m) => m.secondary_value || (() => undefined))"
@@ -35,7 +40,7 @@ Author: Tobias Stuckenberger
             :title="TEXT.analyses.general.metrics.title"
             :hint="TEXT.analyses.general.metrics.hint"
             :metrics="Object.keys(analysisData.getOwnMetrics())"
-            :values="Array(analysisData.getOwnMetrics().length).fill((analysis, metric) => analysis.getMetric(metric))"
+            :values="Object.keys(analysisData.getOwnMetrics()).map(() => (analysis, metric) => analysis.getMetric(metric))"
             :analysis-data="analysisData"
             :comparison-analysis-data="comparisonAnalysisData"
             :expanded="true"
@@ -61,6 +66,17 @@ const analysisData = computed(() => dataStore.getGPUscoutResult().getAnalysis(pr
 const comparisonAnalysisData = computed(() =>
     dataStore.getGPUscoutComparisonResult()?.getAnalysis(props.analysis, props.kernel)
 );
+// Get the vendor of the GPU from the data store
+const vendor = computed(() => dataStore.getGPUscoutResult().getVendor());
+// Get the metric sections for the analysis from the configuration, specifically for the vendor of the GPU, or the default metric sections if no vendor-specific configuration is available.
+const metricSections = computed(() => {
+    const definition = ANALYSIS[props.analysis]?.metrics;
+    if (Array.isArray(definition)) {
+        return definition;
+    } else if (definition && definition[vendor.value]) {
+        return definition[vendor.value];
+    }   
+});
 
 const expandedSection = ref(1);
 

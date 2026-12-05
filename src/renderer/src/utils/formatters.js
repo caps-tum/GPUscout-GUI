@@ -81,6 +81,28 @@ export function formatInstructionsPerc(value, percent) {
  * @param {Number} value
  * @returns {String} The value formatted
  */
+export function formatSectors(value) {
+    return `${formatNumber(value)} Sectors`;
+}
+
+/**
+ * @param {Number} value
+ * @param {Number} percent
+ * @returns {String} The value formatted
+ */
+export function formatSectorsPerc(value, percent) {
+    if (Number.isFinite(percent)) {
+        return `${formatNumber(value)} Sectors (${formatPercent(percent)})`;
+    } else {
+        return `${formatNumber(value)} Sectors`;
+    }
+}
+
+
+/**
+ * @param {Number} value
+ * @returns {String} The value formatted
+ */
 export function formatBoolean(value) {
     return value ? 'True' : 'False';
 }
@@ -153,3 +175,13 @@ export function formatMetricValue(data, value, secondaryValue) {
     const validSecondaryValue = Number.isFinite(secondaryValue) ? secondaryValue : undefined;
     return data.format_function(value, validSecondaryValue);
 }
+
+/** 
+ * @param {Number} value
+ * @param {Number} percent
+ * @returns {String} The value formatted as a warp state value
+*/
+export function formatWarpState(value, percent) {
+    return Number.isFinite(percent) ? `${formatNumber(value)} warp cycles (${formatPercent(percent)})` : formatPercent(value);
+}
+
