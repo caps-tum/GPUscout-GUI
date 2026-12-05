@@ -11,9 +11,10 @@ Author: Tobias Stuckenberger
                     v-if="analysisData"
                     :analysis-data="analysisData"
                     :comparison-analysis-data="comparisonAnalysisData"
-                    :graph="MEMORY_GRAPH_DEFINITION.complete"
+                    :graph="completeGraph"
                     :expanded="true"
                     :no-background="true"
+                    :fit-popup="vendor === 'amd'"
                 />
             </div>
             <div class="whitespace-pre-line" v-html="HELP_TEXTS.memory_graph"></div>
@@ -30,11 +31,39 @@ import { MEMORY_GRAPH_DEFINITION } from '../../../../config/memory_graphs';
 import { HELP_TEXTS } from '../../../../config/help_texts';
 
 const dataStore = useDataStore();
-
+// Select the complete graph and its explanation for the current GPU vendor.
 const currentKernel = computed(() => dataStore.getCurrentKernel);
 
-const analysisData = computed(() => dataStore.getGPUscoutResult().getAnalysis('use_restrict', currentKernel.value));
-const comparisonAnalysisData = computed(() =>
-    dataStore.getGPUscoutComparisonResult()?.getAnalysis('use_restrict', currentKernel.value)
-);
+// Get the analysis data for the current kernel(instead of hardcoding the analysis name) 
+const analysisData = computed(() => {
+    const result = dataStore.getGPUscoutResult();
+
+    for (const analysisName of Object.keys(result.getAnalyses())) {
+        const analysis = result.getAnalysis(analysisName, currentKernel.value);
+
+        if (analysis) {
+            return analysis;
+        }
+    }
+
+    return undefined;
+});
+
+const comparisonAnalysisData = computed(() => {
+    const result = dataStore.getGPUscoutComparisonResult();
+
+    if (!result) {
+        return undefined;
+    }
+
+    for (const analysisName of Object.keys(result.getAnalyses())) {
+        const analysis = result.getAnalysis(analysisName, currentKernel.value);
+
+        if (analysis) {
+            return analysis;
+        }
+    }
+
+    return undefined;
+});
 </script>

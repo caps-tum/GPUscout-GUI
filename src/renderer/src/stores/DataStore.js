@@ -99,11 +99,19 @@ export const useDataStore = defineStore('data', () => {
      * @param {String} analysis The analysis to switch to
      */
     function setCurrentAnalysis(analysis) {
-        if (useComparisonCode.value) {
-            codeViewerStore.setCurrentSourceFile(gpuscoutComparisonResult.getMainFileName(currentKernel.value));
-        } else {
-            codeViewerStore.setCurrentSourceFile(gpuscoutResult.getMainFileName(currentKernel.value));
+        const result = useComparisonCode.value ? gpuscoutComparisonResult : gpuscoutResult;
+        const kernel = currentKernel.value;
+        let sourceFile = result.getMainFileName(kernel);
+
+        // Prefer the source file referenced by an AMD finding because the first file in the disassembly can be a HIP runtime header.
+        if (result.getVendor() === 'amd' && analysis) {
+            const files = result.getSourceFileNames(kernel);
+            const finding = result.getAnalysis(analysis, kernel)?.getOccurrences().find((occurrence) => files.includes(occurrence.sourceFileName));
+            sourceFile = finding?.sourceFileName ?? sourceFile;
         }
+
+        codeViewerStore.setCurrentSourceFile(sourceFile);
+
         currentAnalysis.value = analysis;
         if (!currentAnalysis.value) {
             codeViewerStore.setOccurrenceLines([], [], [], []);
@@ -113,7 +121,9 @@ export const useDataStore = defineStore('data', () => {
             .getAnalysis(analysis, currentKernel.value)
             .getOccurrences();
 
-        codeViewerStore.setCurrentBinary(ANALYSIS[analysis].use_sass ? CODE_TYPE.SASS_CODE : CODE_TYPE.PTX_CODE);
+        // For AMD assemble is shown for all analysis
+        const showAssembly = result.getVendor() === 'amd' || ANALYSIS[analysis].use_sass;
+        codeViewerStore.setCurrentBinary(showAssembly ? CODE_TYPE.SASS_CODE : CODE_TYPE.PTX_CODE);
         codeViewerStore.setSassRegisterVisibility(ANALYSIS[analysis].display_live_registers);
         codeViewerStore.updateSelectedLine();
         codeViewerStore.setOccurrenceLines(

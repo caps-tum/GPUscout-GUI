@@ -6,10 +6,11 @@ Author: Tobias Stuckenberger
 -->
 <template>
     <div ref="line" class="group relative m-0 flex space-x-1" @click="selectLine()">
-        <p
-            class="sticky left-0 top-0 flex w-16 shrink-0 select-none flex-row items-center justify-between bg-secondary px-1 !text-text group-hover:bg-background"
-        >
-            {{ lineNumber || '' }}
+        <p class="sticky left-0 top-0 flex w-16 shrink-0 select-none flex-row items-center justify-between bg-secondary px-1 !text-text group-hover:bg-background">
+            <span v-if="wideAddress" class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono">
+                {{ lineNumber || '' }}
+            </span>
+            <template v-else>{{ lineNumber || '' }}</template>
             <IconWarning v-if="stalls.totalLine > 0" :class="getStallColor()" class="h-4 w-4" />
         </p>
         <p class="flex max-h-6 min-h-6 flex-grow border-collapse flex-row whitespace-pre" :class="getHighlight()">
@@ -52,7 +53,8 @@ const props = defineProps({
     selectedOccurrences: Array,
     liveRegisters: Array,
     showLiveRegisters: Boolean,
-    hasMapping: Boolean
+    hasMapping: Boolean,
+    wideAddress: Boolean
 });
 
 const codeViewerStore = useCodeViewerStore();

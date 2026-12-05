@@ -32,10 +32,9 @@ defineProps({
 const vendor = useDataStore().getGPUscoutResult().getVendor();
 
 const metrics = [
-    METRICS.stalls_total.name[vendor],
+    METRICS.stalls_total.name,
     METRICS.stalls_short_scoreboard_perc.name,
     METRICS.stalls_long_scoreboard_perc.name,
-    METRICS.stalls_imc_miss_perc.name,
     METRICS.stalls_lg_throttle_perc.name,
     METRICS.stalls_mio_throttle_perc.name,
     METRICS.stalls_tex_throttle_perc.name,
