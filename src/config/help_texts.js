@@ -179,7 +179,7 @@ A high Scratch Stall Rate does not necessarily imply low occupancy or a large ru
 <a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/conceptual/pipeline-metrics.html">AMD: Wavefront metrics</a>
 <a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/tutorial/profiling-by-example.html">AMD: Profiling by example — occupancy limiters</a>`,
     amd_wavefront_occupancy: `<b>Wavefront residency</b>
-Wavefront Occupancy reports the average number of wavefronts resident on the accelerator during kernel execution. It is a wavefront count, not a percentage.
+Wavefront Occupancy shows the average number of resident wavefronts during kernel execution as a percentage of the theoretical maximum supported by the accelerator.
 <b>Performance implications</b>
 More resident wavefronts can provide additional opportunities to hide instruction and memory latency. However, higher occupancy does not necessarily improve performance.
 Residency can be affected by register and LDS allocation, workgroup size, available parallel work, and scheduling restrictions. This metric alone does not identify the limiting resource.

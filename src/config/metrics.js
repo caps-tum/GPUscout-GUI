@@ -627,10 +627,10 @@ export const METRICS = {
         lower_better: true
     },
     amd_wavefront_occupancy: {
-        name: 'scheduling/wavefront_occupancy',
+        name: 'scheduling/wavefront_occupancy_pct',
         display_name: 'Wavefront Occupancy',
-        hint: 'Average number of resident wavefronts across the accelerator during kernel execution.',
-        format_function: formatWavefronts,
+        hint: 'Average residency as a share of hardware peak.',
+        format_function: formatPercent,
         help_text: HELP_TEXTS.amd_wavefront_occupancy
     },
     // AMD use restrict metrics
