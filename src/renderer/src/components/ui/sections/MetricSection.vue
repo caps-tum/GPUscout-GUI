@@ -7,7 +7,13 @@ Author: Tobias Stuckenberger
     <div class="flex min-w-72 flex-col" :class="getOrderClass()">
         <div class="flex flex-col rounded bg-secondary/50 p-2 pt-1">
             <div class="flex flex-row items-start justify-between space-x-1">
-                <p class="text-xl text-text">{{ title }}</p>
+                <div class="flex min-w-0 items-center gap-2">
+                    <p class="text-xl text-text">{{ title }}</p>
+                    <!-- Show optional help beside the section title. -->
+                    <span v-if="helpText" class="flex shrink-0 items-center" @click.stop>
+                        <ButtonHelp @click="showHelpPopup" />
+                    </span>
+                </div>
                 <a v-show="!expanded" class="cursor-pointer" @click="emit('expand')">
                     <IconExpand class="mr-1 mt-1 h-4 w-4" />
                 </a>
@@ -37,6 +43,7 @@ Author: Tobias Stuckenberger
                 />
             </div>
             <div v-else class="flex max-h-60 shrink-0 flex-grow flex-col flex-wrap gap-y-1 overflow-y-auto">
+                <!-- Pass the secondary value to the collapsed card as well, for example the conversion count alongside its share. -->
                 <ButtonMetricList
                     v-for="(metric, index) in metrics"
                     :key="metric"
@@ -44,6 +51,8 @@ Author: Tobias Stuckenberger
                     :hint="metric.hint"
                     :value="values[index](analysisData, metric)"
                     :comparison-value="comparisonAnalysisData ? values[index](comparisonAnalysisData, metric) : undefined"
+                    :secondary-value="secondaryValues?.[index]?.(analysisData, metric)"
+                    :comparison-secondary-value="comparisonAnalysisData ? secondaryValues?.[index]?.(comparisonAnalysisData, metric) : undefined"
                 />
             </div>
         </div>
@@ -52,7 +61,9 @@ Author: Tobias Stuckenberger
     <div v-if="expanded" class="order-2 flex-grow"></div>
 </template>
 <script setup>
+import { POPUP, useContextStore } from '../../../stores/ContextStore';
 import { Analysis } from '../../../utils/Analysis';
+import ButtonHelp from '../buttons/ButtonHelp.vue';
 import ButtonMetric from '../buttons/ButtonMetric.vue';
 import ButtonMetricList from '../buttons/ButtonMetricList.vue';
 import IconExpand from '../icons/IconExpand.vue';
@@ -60,6 +71,8 @@ import IconExpand from '../icons/IconExpand.vue';
 const props = defineProps({
     title: String,
     hint: String,
+    helpTitle: String,
+    helpText: String,
     analysisData: Analysis,
     comparisonAnalysisData: Analysis,
     metrics: Array,
@@ -69,6 +82,14 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['expand']);
+const contextStore = useContextStore();
+// Reuse the metric help popup for section-specific explanations.
+function showHelpPopup() {
+    contextStore.togglePopup(POPUP.METRIC_HELP, true, {
+        metricName: props.helpTitle || props.title,
+        helpText: props.helpText
+    });
+}
 
 /**
  * Order the elements based on the expanded state (The expanded metric section is always first)

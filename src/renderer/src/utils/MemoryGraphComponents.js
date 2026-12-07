@@ -205,7 +205,17 @@ export class Arrow extends MemoryGraphElement {
         this.direction = direction;
         return this;
     }
+
+    /**
+     * @param {String} label Label for the main metric
+     * @returns {Arrow}
+     */
+    setLabel(label) {
+        this.label = label;
+        return this;
+    }
 }
+
 
 /**
  * Defines a spacer in the graph (an empty node)

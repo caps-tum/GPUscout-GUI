@@ -20,8 +20,11 @@ Author: Tobias Stuckenberger
             <p class="sticky top-0 z-20 rounded-t bg-secondary p-1 text-center text-sm text-text first-line:text-base">
                 {{ occurrence?.title() || 'No title' }}
                 <br />
-                in line {{ Object.keys(highlightedSourceLines)[0] }} (source) /
-                {{ occurrence?.binaryLineNumber }} (intermediary rep.)
+                <!--Deal with cases where source line without valid pc_offset-->
+                in line {{ Object.keys(highlightedSourceLines)[0] }} (source)
+                <template v-if="occurrence?.binaryLineNumber !== undefined"> 
+                    / {{ occurrence.binaryLineNumber }} (intermediary rep.)
+                </template>
             </p>
             <p class="whitespace-pre-line p-1" v-html="occurrence.description()"></p>
         </template>

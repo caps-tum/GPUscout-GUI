@@ -26,8 +26,9 @@ Author: Tobias Stuckenberger
                 v-if="arrow.metricBottom"
                 class="whitespace-nowrap border-t border-black px-2 pt-1 text-center text-sm text-text"
                 :class="getArrowClass(true)"
-                v-html="(comparisonAnalysisData !== undefined ? getTitle(true, true) + ' vs ' : '') + getTitle(false, true)"
-            ></div>
+            >
+                <span v-html="(comparisonAnalysisData !== undefined ? getTitle(true, true) + ' vs ' : '') + getTitle(false, true)"></span>
+            </div>
             <div v-else class="border-t border-black px-2 pt-1"></div>
         </template>
     </div>
@@ -35,7 +36,7 @@ Author: Tobias Stuckenberger
 </template>
 <script setup>
 import { Analysis } from '../../../utils/Analysis';
-import { getMetricsData } from '../../../utils/formatters';
+import { getMetricsData, formatMetricValue } from '../../../utils/formatters';
 import { Arrow, DIRECTION } from '../../../utils/MemoryGraphComponents';
 
 const props = defineProps({
@@ -55,22 +56,31 @@ function getTitle(comparison = false, useBottomMetric = false) {
     if (comparison && !props.comparisonAnalysisData) return '';
     if (useBottomMetric && !props.arrow.metricBottom) return '';
     const metric = useBottomMetric ? props.arrow.metricBottom : props.arrow.metric;
-    const metricsData = getMetricsData(metric);
+    // Unlabeled arrows show activity paths without inventing request counts.
+    if (!metric) return '';
+    const metricData = getMetricsData(metric);
+    // Use the configured calculation when the metric is derived.
+    const getValue = (analysis) => metricData.value ? metricData.value(analysis) : analysis.getMetric(metric);
+    // If the comparison analysis data is available, use it to get the metric value. Otherwise, use the main analysis data.
     if (comparison) {
-        return metricsData.format_function(props.comparisonAnalysisData.getMetric(metric));
-    } else {
-        if (props.comparisonAnalysisData) {
-            const diff = props.analysisData.getMetric(metric) - props.comparisonAnalysisData.getMetric(metric);
-            let changeColor = '';
-            if ((diff < 0 && metricsData.lower_better) || (diff > 0 && !metricsData.lower_better))
-                changeColor = 'text-green-600';
-            else if (diff !== 0) changeColor = 'text-red-400';
-            return (
-                `<a class="${changeColor}"> ` + metricsData.format_function(props.analysisData.getMetric(metric)) + '</a>'
-            );
-        }
-        return metricsData.format_function(props.analysisData.getMetric(metric));
+        const comparisonValue = getValue(props.comparisonAnalysisData);
+        return formatMetricValue(metricData, comparisonValue);
     }
+    const value = getValue(props.analysisData);
+    const formattedValue = formatMetricValue(metricData, value);
+    if (!props.comparisonAnalysisData)
+        return formattedValue;
+    const comparisonValue = getValue(props.comparisonAnalysisData);
+    // Missing values must not participate in ordering comparisons.
+    if (!Number.isFinite(value) || !Number.isFinite(comparisonValue))
+        return formattedValue;
+    let changeColor = '';
+    if ((value < comparisonValue && metricData.lower_better) || (value > comparisonValue && !metricData.lower_better))
+        changeColor = 'text-green-600';
+    else if (value !== comparisonValue)
+        changeColor = 'text-red-400';
+
+    return `<a class="${changeColor}">${formattedValue}</a>`;
 }
 
 /**

@@ -4,17 +4,21 @@ Component for a memory graph
 Author: Tobias Stuckenberger
 -->
 <template>
-    <div class="flex min-w-72 flex-col" :class="getOrderClass()">
+    <div class="flex min-w-72 flex-col" :class="[getOrderClass(), { 'w-max min-w-full': fitPopup }]">
         <div class="flex flex-col overflow-auto rounded p-2 pt-1" :class="noBackground ? '' : 'bg-secondary/50'">
             <div class="flex flex-shrink-0 flex-row items-start justify-between space-x-1">
-                <p class="pr-2 text-xl text-text">{{ title }}</p>
+                <div class="flex min-w-0 items-center gap-2">
+                    <p class="pr-2 text-xl text-text">{{ title }}</p>
+                    <!-- Show graph-specific help when configured. -->
+                    <span v-if="helpText || (expanded && title)" class="flex shrink-0 items-center" @click.stop>
+                        <ButtonHelp class="*:!fill-text" @click="showHelpPopup" />
+                    </span>
+                </div>
                 <a v-show="!expanded" class="cursor-pointer" @click="emit('expand')">
                     <IconExpand class="mr-1 mt-1 h-4 w-4" />
                 </a>
-                <a v-show="expanded && title" class="cursor-pointer" @click="emit('expand')">
-                    <ButtonHelp class="*:!fill-text" @click="showFullMemoryGraph" />
-                </a>
             </div>
+        <p v-if="hint && expanded" class="mb-2 text-sm text-text/50">{{ hint }}</p>
             <div v-if="expanded" class="grid flex-grow grid-flow-col overflow-auto" :style="getGridStyle()">
                 <template v-for="column of graph.content" :key="column">
                     <template v-for="(entry, row) of column" :key="row">
@@ -24,6 +28,7 @@ Author: Tobias Stuckenberger
                             :analysis-data="analysisData"
                             :comparison-analysis-data="comparisonAnalysisData"
                             :large="graph.large"
+                            :compact="fitPopup"
                         />
                         <MemoryGraphArrow
                             v-else-if="entry instanceof Arrow"
@@ -31,6 +36,7 @@ Author: Tobias Stuckenberger
                             :analysis-data="analysisData"
                             :comparison-analysis-data="comparisonAnalysisData"
                             :large="graph.large"
+                            :compact="fitPopup"
                         />
                         <div v-else-if="entry instanceof Spacer"></div>
                     </template>
@@ -45,8 +51,8 @@ Author: Tobias Stuckenberger
                     v-for="metric in getMetrics()"
                     :key="metric"
                     :metric="metric"
-                    :value="analysisData.getMetric(metric)"
-                    :comparison-value="comparisonAnalysisData ? comparisonAnalysisData.getMetric(metric) : undefined"
+                    :value="getMetricValue(analysisData, metric)"
+                    :comparison-value="comparisonAnalysisData ? getMetricValue(comparisonAnalysisData, metric) : undefined"
                 />
             </div>
         </div>
@@ -64,6 +70,7 @@ import MemoryGraphNode from './MemoryGraphNode.vue';
 import MemoryGraphArrow from './MemoryGraphArrow.vue';
 import ButtonHelp from '../buttons/ButtonHelp.vue';
 import { POPUP, useContextStore } from '../../../stores/ContextStore';
+import { getMetricsData } from '../../../utils/formatters';
 
 const props = defineProps({
     title: String,
@@ -71,28 +78,56 @@ const props = defineProps({
     analysisData: Analysis,
     comparisonAnalysisData: Analysis,
     expanded: Boolean,
-    noBackground: Boolean
+    noBackground: Boolean,
+    hint: String,
+    helpTitle: String,
+    helpText: String,
+    fitPopup: Boolean
 });
 
 const emit = defineEmits(['expand']);
 
 const contextStore = useContextStore();
 
-const cols = computed(() => Math.floor(props.graph.content.length / 2));
+// Include the final node column in the explicit grid layout.
+const cols = computed(() => Math.ceil(props.graph.content.length / 2));
 const rows = computed(() => Math.ceil(Math.max(props.graph.rows) / 2));
 
-function showFullMemoryGraph() {
-    contextStore.togglePopup(POPUP.MEMORY_GRAPH);
+// Reuse the help popup while preserving the existing complete-graph shortcut.
+function showHelpPopup() {
+    if (props.helpText) {
+        contextStore.togglePopup(POPUP.METRIC_HELP, true, {
+            metricName: props.helpTitle || props.title,
+            helpText: props.helpText
+        });
+    } else {
+        contextStore.togglePopup(POPUP.MEMORY_GRAPH);
+    }
 }
 
 /**
  * @returns {String[]} The names of all mentioned metrics
+ * Include node metrics and both arrow metrics in the collapsed view.
  */
 function getMetrics() {
-    return props.graph.content
-        .flatMap((s) => (s instanceof Node ? s.content : s))
-        .filter((s) => s.metric !== undefined)
-        .map((x) => x.metric);
+    const metrics = props.graph.content.flat().flatMap((entry) => {
+        if (entry instanceof Node) { return entry.content.map((content) => content.metric); }
+        if (entry instanceof Arrow) { return [entry.metric, entry.metricBottom]; }
+        return [];
+    });
+    return [...new Set(metrics.filter((metric) => typeof metric === 'string' && metric.length > 0))];
+}
+
+/**
+ * Resolve calculated metrics in the collapsed graph as well.
+ * @param {Analysis} analysis
+ * @param {String} metric
+ * @returns {Number|undefined}
+ */
+function getMetricValue(analysis, metric) {
+    if (!analysis) return undefined;
+    const metricData = getMetricsData(metric);
+    return metricData.value ? metricData.value(analysis) : analysis.getMetric(metric);
 }
 
 /**
@@ -108,6 +143,21 @@ function getOrderClass() {
  * @returns {Object}
  */
 function getGridStyle() {
+    // Fill the popup while keeping graph rows compact.
+    if (props.fitPopup) {
+        const columns = props.graph.content.map((_, index) => {
+            if (index % 2 !== 0) return 'minmax(max-content, 0.7fr)';
+            return index === 2 ? 'minmax(max-content, 1.4fr)' : 'minmax(max-content, 1fr)';
+        });
+        const rowTracks = Array.from({ length: props.graph.rows }, (_, index) => {
+            if (index % 2 === 0) return 'minmax(60px, auto)';
+            return index === 3 ? 'minmax(44px, auto)' : '10px';
+        });
+        return {
+            'grid-template-columns': columns.join(' '),
+            'grid-template-rows': rowTracks.join(' ')
+        };
+    }
     let columnTemplate = '';
     for (let i = 0; i < cols.value; i++) {
         columnTemplate += ' min-content';

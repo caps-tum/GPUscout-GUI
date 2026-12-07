@@ -4,7 +4,6 @@
  * @description This module contains the all of the texts displayed in the UI allowing for easy modification without having to search the entire codebase.
  */
 
-import { formatNumber } from '../renderer/src/utils/formatters';
 import { HELP_TEXTS } from './help_texts';
 
 /**
@@ -101,7 +100,7 @@ Lines highlighted in blue correspond to general information, while lines marked 
             },
             warp_stall_analysis: {
                 title: 'Warp stall analysis',
-                hint: 'Occurrences of relevant warp stalls in the kernel',
+                hint: 'Accumulated warp cycles due to each stall reason, with the percentage of active warp cycles in parentheses.',
                 help_strings: {
                     total_stalls: 'The total number of stalls should be kept as low as possible'
                 }
@@ -116,25 +115,33 @@ Lines highlighted in blue correspond to general information, while lines marked 
                     title: 'Global Loads'
                 },
                 conversion_numbers: {
-                    title: 'Datytype conversions found:',
-                    hint: 'These values represent the total amount of datatype conversations found in the current kernel and should be kept as low as possible.',
+                    title: 'Datatype conversions',
+                    hint: 'Static counts show which conversions appear in the compiled kernel and should be kept as low as possible.. The runtime share shows how often threads execute conversions relative to all instructions they execute.',
                     type: {
                         total: {
-                            title: 'Total',
-                            hint: 'Total number of conversions'
+                            title: 'Total static conversions',
+                            hint: 'Number of F2F, F2I and I2F instructions detected in the compiled kernel. Each instruction is counted once.'
                         },
                         f2f: {
                             title: 'F2F',
-                            hint: 'Float-to-Float conversions'
+                            hint: 'Number of detected floating-point to floating-point conversion instructions.'
                         },
                         i2f: {
                             title: 'I2F',
-                            hint: 'Integer-to-Float converions'
+                            hint: 'Number of detected integer to floating-point conversion instructions.'
                         },
                         f2i: {
                             title: 'F2I',
-                            hint: 'Float-to-Integer conversions'
+                            hint: 'Number of detected floating-point to integer conversion instructions.'
                         }
+                    },
+                    executed: {
+                        title: 'Executed conversion thread instructions',
+                        hint: 'Each active thread counts once when it executes a conversion with its predicate enabled.'
+                    },
+                    share: {
+                        title: 'Conversion share of executed thread instructions',
+                        hint: 'Percentage of all predicated-on thread instructions that are conversions. The value in parentheses is the number of executed conversion thread instructions.'
                     }
                 }
             }
@@ -145,8 +152,9 @@ Lines highlighted in blue correspond to general information, while lines marked 
                     title: 'Memory graph'
                 },
                 atomics_usage: {
-                    title: 'Atomics usage',
-                    hint: 'Current usage of global and shared atomics in the kernel'
+                    title: 'Static atomic instructions',
+                    hint: 'Counts global and shared atomic add instructions detected in PTX. An instruction inside a loop is counted once.'
+                    
                 }
             }
         },
@@ -185,6 +193,23 @@ Lines highlighted in blue correspond to general information, while lines marked 
                 shared_usage: {
                     title: 'Current usage of shared memory',
                     hint: 'A summary of the current usage of shared memory. Especially bank conflicts should be resolved before continuing'
+                },
+                global_shared_usage:{
+                    title: 'Global and shared memory activity',
+                    hint: 'A comparison of the current usage of global and shared memory.'
+                },
+            }
+        },
+        warp_divergence: {
+            top_section: {
+                title: 'Warp divergence',
+                branch_targets: {
+                    title: 'Divergent branch target percentage',
+                    hint: 'Percentage of runtime branch targets recorded as divergent.'
+                },
+                participating_threads: {
+                    title: 'Average predicated-on threads per warp instruction',
+                    hint: 'Average number of active threads that execute each warp instruction with their predicate enabled. Predication can reduce this value even without a divergent branch.'
                 }
             }
         }
