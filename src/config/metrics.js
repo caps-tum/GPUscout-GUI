@@ -54,7 +54,7 @@ export const METRICS = {
     stalls_tex_throttle_perc: {
         name: 'misc/smsp__warp_issue_stalled_tex_throttle_per_warp_active',
         display_name: 'TEX Throttle Stalls',
-        hint: 'Warp waiting to issue an instruction because the TEX instruction queue is full.',
+        hint: '',
         format_function: formatWarpState,
         help_text: HELP_TEXTS.stall_tex_throttle,
         lower_better: true
@@ -62,7 +62,7 @@ export const METRICS = {
     stalls_mio_throttle_perc: {
         name: 'misc/smsp__warp_issue_stalled_mio_throttle_per_warp_active',
         display_name: 'MIO Throttle Stalls',
-        hint: 'Warp waiting to issue an instruction because the MIO instruction queue is full.',
+        hint: '',
         format_function: formatWarpState,
         help_text: HELP_TEXTS.stall_mio_throttle,
         lower_better: true
@@ -70,7 +70,7 @@ export const METRICS = {
     stalls_short_scoreboard_perc: {
         name: 'misc/smsp__warp_issue_stalled_short_scoreboard_per_warp_active',
         display_name: 'Short Scoreboard Stalls',
-        hint: 'Warp waiting on a scoreboard dependency associated with an earlier MIO operation.',
+        hint: '',
         format_function: formatWarpState,
         help_text: HELP_TEXTS.stall_short_scoreboard,
         lower_better: true
@@ -78,7 +78,7 @@ export const METRICS = {
     stalls_long_scoreboard_perc: {
         name: 'misc/smsp__warp_issue_stalled_long_scoreboard_per_warp_active',
         display_name: 'Long Scoreboard Stalls',
-        hint: 'Warp waiting on a scoreboard dependency associated with an earlier L1TEX operation.',
+        hint: '',
         format_function: formatWarpState,
         help_text: HELP_TEXTS.stall_long_scoreboard,
         lower_better: true
@@ -86,7 +86,7 @@ export const METRICS = {
     stalls_lg_throttle_perc: {
         name: 'misc/smsp__warp_issue_stalled_lg_throttle_per_warp_active',
         display_name: 'LG Throttle Stalls',
-        hint: 'Warp waiting to issue an instruction because the local/global memory instruction queue is full.',
+        hint: '',
         format_function: formatWarpState,
         help_text: HELP_TEXTS.stall_lg_throttle,
         lower_better: true
@@ -94,7 +94,7 @@ export const METRICS = {
     stalls_imc_miss_perc: {
         name: 'misc/smsp__warp_issue_stalled_imc_miss_per_warp_active',
         display_name: 'IMC Miss Stalls',
-        hint: 'Warp waiting for an immediate constant cache miss to be resolved.',
+        hint: '',
         format_function: formatWarpState,
         help_text: HELP_TEXTS.stall_imc_miss,
         lower_better: true
@@ -102,7 +102,7 @@ export const METRICS = {
     occupancy: {
         name: 'misc/sm__warps_active',
         display_name: 'Occupancy',
-        hint: 'Achieved occupancy: active warps as a percentage of the maximum supported.',
+        hint: '',
         format_function: formatPercent,
         help_text: HELP_TEXTS.occupancy,
         lower_better: false
@@ -110,17 +110,17 @@ export const METRICS = {
     global_atomics_count: {
         name: 'atom_global_count',
         display_name: 'Static global atomic add instructions',
-        hint: 'Number of global atomic add instructions detected in PTX.',
+        hint: '',
         format_function: formatNumber,
-        help_text: HELP_TEXTS.global_atomics,
+        help_text: `Counted statically in PTX.\n\n${HELP_TEXTS.global_atomics}`,
         lower_better: true
     },
     shared_atomics_count: {
         name: 'atom_shared_count',
         display_name: 'Static shared atomic add instructions',
-        hint: 'Number of shared atomic add instructions detected in PTX.',
+        hint: '',
         format_function: formatNumber,
-        help_text: HELP_TEXTS.shared_atomics,
+        help_text: `Counted statically in PTX.\n\n${HELP_TEXTS.shared_atomics}`,
         lower_better: false
     },
     executed_conversion_thread_instructions: {
@@ -133,28 +133,28 @@ export const METRICS = {
     executed_pred_on_thread_instructions: {
         name: 'misc/smsp__sass_thread_inst_executed_pred_on',
         display_name: 'Total executed predicated-on thread instructions',
-        hint: 'Thread-level instruction count used as the denominator of the conversion share.',
+        hint: 'Thread-level instruction count used as the denominator of the conversion percentage.',
         format_function: formatNumber
     },
     conversion_instruction_share: {
         name: 'conversion_instruction_share',
-        display_name: conversionText.share.title,
-        hint: conversionText.share.hint,
+        display_name: 'Conversion instruction percentage',
+        hint: 'Percentage of executed predicated-on thread instructions.',
         format_function: (percent, count) => Number.isFinite(count) ? `${formatPercent(percent)} (${formatNumber(count)} thread inst.)` : formatPercent(percent),
         lower_better: true
     },
     branch_divergence_perc: {
         name: 'branch_divergence_perc',
         display_name: divergenceText.branch_targets.title,
-        hint: divergenceText.branch_targets.hint,
+        hint: '',
         format_function: formatPercent,
-        help_text: HELP_TEXTS.branching,
+        help_text: `Percentage of runtime branch targets recorded as divergent.\n\n${HELP_TEXTS.branching}`,
         lower_better: true
     },
     avg_pred_on_threads_per_inst_executed: {
         name: 'avg_pred_on_threads_per_inst_executed',
         display_name: divergenceText.participating_threads.title,
-        hint: divergenceText.participating_threads.hint,
+        hint: 'Predication can also reduce participation.',
         format_function: (value) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value),
         help_text: HELP_TEXTS.warp_thread_participation,
         lower_better: false
@@ -170,7 +170,7 @@ export const METRICS = {
     general_total_instructions: {
         name: 'general/total_instructions',
         display_name: 'Total instructions',
-        hint: 'Total number of instructions executed',
+        hint: '',
         format_function: formatInstructions,
         help_text: HELP_TEXTS.show_memory_graph,
         lower_better: true
@@ -311,7 +311,7 @@ export const METRICS = {
     global_loads_instructions: {
         name: 'global/loads_instructions',
         display_name: 'Global Loads',
-        hint: 'Total number of global load instructions',
+        hint: '',
         format_function: formatInstructions,
         help_text: HELP_TEXTS.load_store_vec_non_vec,
         lower_better: true
@@ -382,7 +382,7 @@ export const METRICS = {
     },
     local_l2_queries_perc: {
         name: 'local/l2_queries_perc',
-        display_name: 'Estimated local memory share of L2 sectors',
+        display_name: 'Estimated local memory percentage of L2 sectors',
         hint: 'Estimated local memory sectors as a percentage of all L2 sectors originating from L1TEX.',
         format_function: formatPercent,
         help_text: HELP_TEXTS.show_memory_graph,
@@ -471,7 +471,7 @@ export const METRICS = {
     shared_loads_bank_conflict: {
         name: 'shared/loads_bank_conflict',
         display_name: 'Shared load bank conflicts',
-        hint: 'Total bank conflicts recorded for shared loads.',
+        hint: '',
         format_function: formatNumber,
         help_text: HELP_TEXTS.shared_memory,
         lower_better: true
@@ -479,7 +479,7 @@ export const METRICS = {
     shared_loads_efficiency_perc: {
         name: 'shared/loads_efficiency_perc',
         display_name: 'Shared load bytes per wavefront',
-        hint: 'Average shared load bytes per wavefront as a percentage of the metric maximum.',
+        hint: 'Percentage of the metric maximum.',
         format_function: formatPercent,
         help_text: HELP_TEXTS.show_memory_graph,
         lower_better: false
@@ -487,7 +487,7 @@ export const METRICS = {
     shared_loads_instructions: {
         name: 'shared/loads_instructions',
         display_name: 'Shared Loads',
-        hint: 'Number of shared load instructions',
+        hint: '',
         format_function: formatInstructions,
         help_text: HELP_TEXTS.show_memory_graph,
         lower_better: true
@@ -543,14 +543,14 @@ export const METRICS = {
     custom_lmem_bandwidth: {
         name: 'custom/lmem_bandwidth',
         display_name: 'Estimated local memory L2 traffic',
-        hint: 'Estimated local memory sectors and their percentage of all L2 sectors originating from L1TEX.',
+        hint: 'Percentage of L1TEX-sourced L2 sectors.',
         format_function: formatSectorsPerc,
         lower_better: true
     },
     custom_lmem_instruction: {
         name: 'custom/lmem_instruction',
         display_name: 'LMEM Instruction impact',
-        hint: 'Executed local memory instructions and their share of all executed instructions.',
+        hint: 'Percentage of all executed instructions.',
         format_function: formatInstructionsPerc,
         lower_better: true
     },
@@ -560,9 +560,10 @@ export const METRICS = {
     amd_conversion_instructions: {
         name: 'valu/conversion_instructions',
         display_name: 'Conversion Instructions',
-        hint: 'The total number of type conversion instructions (such as converting data to or from F32 to F64) issued to the VALU and its percentage of all VALU instructions.',
+        hint: 'Percentage of VALU instructions.',
         format_function: formatInstructionsPerc,
-        lower_better: true
+        lower_better: true,
+        help_text: 'Counts executed type conversions issued to the VALU, including conversions between floating-point precisions and between integer and floating-point types. The percentage uses all executed VALU instructions as its denominator.'
     },
 
     amd_valu_instructions: {
@@ -575,15 +576,16 @@ export const METRICS = {
     amd_valu_utilization: {
         name: 'valu/utilization_pct',
         display_name: 'VALU Utilization',
-        hint: 'Percentage of total CU cycles spent issuing VALU instructions, excluding VMEM.',
-        format_function: formatPercent
+        hint: '',
+        format_function: formatPercent,
+        help_text: 'Percentage of total CU cycles spent issuing VALU instructions, excluding VMEM.'
     },
 
     // AMD register spilling metrics
     amd_spill_stack_instructions: {
         name: 'private/instructions',
         display_name: 'Spill/Stack Instructions',
-        hint: 'Spill/stack instruction count and its percentage of all address processing unit instructions.',
+        hint: 'Percentage of address processing unit instructions.',
         format_function: formatInstructionsPerc,
         help_text: HELP_TEXTS.amd_spill_stack_activity,
         lower_better: true
@@ -597,7 +599,7 @@ export const METRICS = {
     amd_spill_stack_cycles: {
         name: 'private/processing_cycles',
         display_name: 'Spill/Stack Total Cycles',
-        hint: 'Cycles spent by the address processing unit processing spill/stack instructions.',
+        hint: '',
         format_function: (value) => `${formatNumber(value)} cycles`,
         help_text: HELP_TEXTS.amd_spill_stack_activity,
         lower_better: true
@@ -605,31 +607,31 @@ export const METRICS = {
     amd_vl1d_stall_l2_data: {
         name: 'vl1d/stall_l2_data_pct',
         display_name: 'Stalled on L2 Data',
-        hint: 'Percentage of active vL1D cycles stalled waiting for L2 data.',
+        hint: '',
         format_function: formatPercent,
-        help_text: HELP_TEXTS.amd_vl1d_stalls,
+        help_text: `Percentage of active vL1D cycles stalled waiting for L2 data.\n\n${HELP_TEXTS.amd_vl1d_stalls}`,
         lower_better: true
     },
     amd_vl1d_stall_l2_request: {
         name: 'vl1d/stall_l2_request_pct',
         display_name: 'Stalled on L2 Requests',
-        hint: 'Percentage of active vL1D cycles stalled waiting to issue an L2 data request.',
+        hint: '',
         format_function: formatPercent,
-        help_text: HELP_TEXTS.amd_vl1d_stalls,
+        help_text: `Percentage of active vL1D cycles stalled waiting to issue an L2 data request.\n\n${HELP_TEXTS.amd_vl1d_stalls}`,
         lower_better: true
     },
     amd_scratch_stall_rate: {
         name: 'scheduling/scratch_stall_rate_pct',
         display_name: 'Scratch Stall Rate',
-        hint: 'Percentage of shader-engine cycles when unavailable scratch slots prevent workgroup admission.',
+        hint: '',
         format_function: formatPercent,
-        help_text: HELP_TEXTS.amd_scratch_scheduling,
+        help_text: `Percentage of shader-engine cycles when unavailable scratch slots prevent workgroup admission.\n\n${HELP_TEXTS.amd_scratch_scheduling}`,
         lower_better: true
     },
     amd_wavefront_occupancy: {
         name: 'scheduling/wavefront_occupancy_pct',
         display_name: 'Wavefront Occupancy',
-        hint: 'Average residency as a share of hardware peak.',
+        hint: 'Average residency as a percentage of hardware peak.',
         format_function: formatPercent,
         help_text: HELP_TEXTS.amd_wavefront_occupancy
     },
@@ -637,42 +639,48 @@ export const METRICS = {
     amd_global_read_instructions: {
         name: 'global/read_instructions',
         display_name: 'Global/Generic Read Instructions',
-        hint: 'Number of global/generic vector-memory read instructions executed during the kernel.',
-        format_function: formatInstructions
+        hint: '',
+        format_function: formatInstructions,
+        help_text: 'Number of global/generic vector-memory read instructions executed during the kernel.'
     },
     amd_vgprs: {
         name: 'registers/vgprs',
         display_name: 'Allocated VGPRs',
-        hint: 'Number of architected vector general-purpose registers allocated for the kernel.',
-        format_function: (value) => `${formatNumber(value)} registers`
+        hint: '',
+        format_function: (value) => `${formatNumber(value)} registers`,
+        help_text: 'Architected vector general-purpose registers allocated per work-item.'
     },
     amd_sgprs: {
         name: 'registers/sgprs',
         display_name: 'Allocated SGPRs',
-        hint: 'Number of scalar general-purpose registers allocated for the kernel.',
-        format_function: (value) => `${formatNumber(value)} registers`
+        hint: '',
+        format_function: (value) => `${formatNumber(value)} registers`,
+        help_text: 'Scalar general-purpose registers allocated per wavefront.'
     },
 
     // AMD shared memory analysis
     amd_vl1d_hit_rate: {
-    name: 'vl1d/hit_rate_pct',
-    display_name: 'vL1D Cache Hit Rate',
-    hint: 'Percentage of vL1D cache line lookups counted as hits, including requests matching a pending cache miss.',
-    format_function: formatPercent,
-    lower_better: false
+        name: 'vl1d/hit_rate_pct',
+        display_name: 'vL1D Cache Hit Rate',
+        hint: '',
+        format_function: formatPercent,
+        help_text: 'Percentage of vL1D cache line lookups counted as hits, including requests matching a pending cache miss.',
+        lower_better: false
     },
     amd_vl1d_access_latency: {
         name: 'vl1d/access_latency_cycles',
         display_name: 'vL1D Access Latency',
-        hint: 'Average time spent by a cache line request in the vL1D pipeline, measured in cycles.',
+        hint: '',
         format_function: formatCycles,
-        lower_better: true
+        lower_better: true,
+        help_text: 'Average time spent by a cache line request in the vL1D pipeline, measured in cycles.'
     },
     amd_lds_utilization: {
         name: 'lds/utilization_pct',
         display_name: 'LDS Utilization',
-        hint: 'Share of total CU cycles with LDS activity, including loads, stores, atomics, and shuffle operations.',
-        format_function: formatPercent
+        hint: '',
+        format_function: formatPercent,
+        help_text: 'Percentage of total CU cycles with LDS activity, including loads, stores, atomics, and shuffle operations.'
     },
     amd_lds_bank_conflict_rate: {
         name: 'lds/bank_conflict_rate_pct',
@@ -685,8 +693,9 @@ export const METRICS = {
     amd_address_processor_busy: {
         name: 'vl1d/address_processor_busy_pct',
         display_name: 'Address Processing Unit Busy',
-        hint: 'Percentage of total CU cycles during which the address processing unit was busy.',
-        format_function: formatPercent
+        hint: '',
+        format_function: formatPercent,
+        help_text: 'Percentage of total CU cycles during which the address processing unit was busy.'
     },
     // AMD shared atomic analysis
     amd_global_instructions: {
@@ -698,9 +707,10 @@ export const METRICS = {
     amd_global_atomic_instructions: {
         name: 'global/atomic_instructions',
         display_name: 'Global/Generic Atomic Instructions',
-        hint: 'Number of global/generic atomic instructions, with or without return values, and their percentage of global/generic memory instructions.',
+        hint: 'Percentage of global/generic instructions.',
         format_function: formatInstructionsPerc,
-        lower_better: true
+        lower_better: true,
+        help_text: HELP_TEXTS.amd_global_atomic_activity
     },
     amd_vl1d_atomic_requests: {
         name: 'vl1d/atomic_requests',
@@ -725,7 +735,7 @@ export const METRICS = {
     },
     amd_l2_fabric_atomic_share: {
         name: 'l2/fabric_atomic_write_share_pct',
-        display_name: 'L2-Fabric Atomic Traffic Share',
+        display_name: 'Atomic percentage of L2-Fabric write requests',
         hint: 'Percentage of outgoing L2 write requests classified as atomic by Infinity Fabric, counting each request equally regardless of size.',
         format_function: formatPercent
     },
@@ -739,16 +749,18 @@ export const METRICS = {
     amd_lds_atomic_return_cycles: {
         name: 'lds/atomic_return_cycles',
         display_name: 'LDS Atomic Return Cycles',
-        hint: 'Total cycles spent on LDS atomic operations with return values.',
-        format_function: formatCycles
+        hint: 'Returning atomics only.',
+        format_function: formatCycles,
+        help_text: HELP_TEXTS.amd_lds_atomic_activity
     },
     // AMD wavefront divergence analysis
     amd_valu_active_threads: {
         name: 'valu/active_threads',
         display_name: 'VALU Active Threads',
-        hint: 'Average number of active work-items per wavefront during VALU instruction execution.',
+        hint: 'Average active lanes per wavefront.',
         format_function: formatWorkItems,
-        lower_better: false
+        lower_better: false,
+        help_text: HELP_TEXTS.amd_wavefront_divergence
     },
     // AMD complete memory graph
     // Instruction activity shown on the left side of the AMD complete memory graph.
