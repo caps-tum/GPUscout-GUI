@@ -185,3 +185,51 @@ export function formatWarpState(value, percent) {
     return Number.isFinite(percent) ? `${formatNumber(value)} warp cycles (${formatPercent(percent)})` : formatPercent(value);
 }
 
+/** 
+ * @param {Number} value
+ * @returns {String} The value formatted as wavefronts
+ */
+export function formatWavefronts(value) {
+    if (value === null || value === undefined) {
+        return 'N/A';
+    }
+
+    if (typeof value === 'number' && !Number.isFinite(value)) {
+        return 'N/A';
+    }
+
+    return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value)} wavefronts`;
+}
+
+/**
+ * @param {Number} value
+ * @returns {String} The value formatted as cycles
+ */
+export function formatCycles(value) {
+    if (value === null || value === undefined) {
+        return 'N/A';
+    }
+    if (typeof value === 'number' && !Number.isFinite(value)) {
+        return 'N/A';
+    }
+    return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value)} cycles`;
+}
+
+/**
+ * @param {Number} value
+ * @returns {String} The value formatted as requests
+ */
+export function formatRequests(value) {
+    if (!Number.isFinite(value)) { return 'N/A'; }
+    return `${formatNumber(value)} requests`;
+}
+
+/**
+ * @param {Number} value
+ * @returns {String} The value formatted as work-items per wavefront
+ */
+export function formatWorkItems(value) {
+    if (!Number.isFinite(value)) { return 'N/A'; }
+    return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value)} work-items/wavefront`;
+}
+

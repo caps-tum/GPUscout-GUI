@@ -133,6 +133,38 @@ export const ANALYSIS = {
                     ]
                 }
             ],
+            amd: [
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.datatype_conversion.top_section.amd_conversion_activity.title,
+                    hint: TEXT.analyses.datatype_conversion.top_section.amd_conversion_activity.hint,
+                    metrics: [
+                        {
+                            name: METRICS.amd_conversion_instructions.name,
+                            value: (analysis) => analysis.getMetric( METRICS.amd_conversion_instructions.name),
+                            secondary_value: (analysis) => {
+                                const conversions = analysis.getMetric(METRICS.amd_conversion_instructions.name);
+                                const valuInstructions = analysis.getMetric(METRICS.amd_valu_instructions.name);
+                                if (!Number.isFinite(conversions) ||!Number.isFinite(valuInstructions) ||valuInstructions <= 0) { return undefined;}
+                                return (conversions / valuInstructions) * 100;
+                            }
+                        },
+                        {
+                            name: METRICS.amd_valu_utilization.name
+                        }
+                    ]
+                },
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: 'Static Datatype Conversions',
+                    metrics: [
+                        { name: 'Total', value: (analysis) => analysis.getOccurrences().length },
+                        { name: 'F2F', value: (analysis) => analysis.getOccurrences().filter((o) => o.type === 'F2F').length },
+                        { name: 'F2I', value: (analysis) => analysis.getOccurrences().filter((o) => o.type === 'F2I').length },
+                        { name: 'I2F', value: (analysis) => analysis.getOccurrences().filter((o) => o.type === 'I2F').length }
+                    ]
+                }
+            ]
         }
     },
     deadlock_detection: {
@@ -193,6 +225,64 @@ export const ANALYSIS = {
                     ]
                 }
             ],
+            amd: [
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: 'Static Atomic Instructions',
+                    metrics: [
+                        {
+                            name: 'Global/Generic Atomic Findings',
+                            value: (analysis) => analysis.getOccurrences().filter((o) => o.isGlobalAtomic === true).length
+                        },
+                        {
+                            name: 'Shared/LDS Atomic Findings',
+                            value: (analysis) => analysis.getOccurrences().filter((o) => o.isGlobalAtomic === false).length
+                        }
+                    ]
+                },
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.global_atomics.top_section.amd_global_atomic_activity.title,
+                    hint: TEXT.analyses.global_atomics.top_section.amd_global_atomic_activity.hint,
+                    help_title: 'Global Atomic Activity',
+                    help_text: HELP_TEXTS.amd_global_atomic_activity,
+                    metrics: [
+                        {
+                            name: METRICS.amd_global_atomic_instructions.name,
+                            value: (analysis) => analysis.getMetric(METRICS.amd_global_atomic_instructions.name),
+                            secondary_value: (analysis) => {
+                                const atomics = analysis.getMetric(METRICS.amd_global_atomic_instructions.name);
+                                const instructions = analysis.getMetric(METRICS.amd_global_instructions.name);
+                                if (!Number.isFinite(atomics) || !Number.isFinite(instructions) || instructions <= 0) { return undefined; }
+                                return (atomics / instructions) * 100;
+                            }
+                        }
+                    ]
+                },
+                {
+                    type: METRIC_SECTION_TYPE.GRAPH,
+                    title: TEXT.analyses.global_atomics.top_section.amd_atomic_requests_stalls.title,
+                    hint: TEXT.analyses.global_atomics.top_section.amd_atomic_requests_stalls.hint,
+                    help_title: 'Global Atomic Memory Graph',
+                    help_text: HELP_TEXTS.amd_atomic_requests_stalls,
+                    graph: MEMORY_GRAPH_DEFINITION.amd_atomics
+                },
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.global_atomics.top_section.amd_lds_atomic_activity.title,
+                    hint: TEXT.analyses.global_atomics.top_section.amd_lds_atomic_activity.hint,
+                    help_title: 'Existing LDS Atomic Activity',
+                    help_text: HELP_TEXTS.amd_lds_atomic_activity,
+                    metrics: [
+                        { name: METRICS.amd_lds_atomic_return_cycles.name }
+                    ]
+                },
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: 'Wavefront Waiting',
+                    metrics: [{ name: METRICS.amd_dependency_wait_cycles.name }]
+                }
+            ]
         }
     },
     register_spilling: {
@@ -258,6 +348,57 @@ export const ANALYSIS = {
                     ]
                 }
             ],
+            amd: [
+            {
+                type: METRIC_SECTION_TYPE.LIST,
+                title: TEXT.analyses.register_spilling.top_section.amd_spill_stack_activity.title,
+                hint: TEXT.analyses.register_spilling.top_section.amd_spill_stack_activity.hint,
+                metrics: [
+                    {
+                        name: METRICS.amd_spill_stack_instructions.name,
+                        value: (analysis) => analysis.getMetric(METRICS.amd_spill_stack_instructions.name),
+                        secondary_value: (analysis) => {
+                            const spillStack = analysis.getMetric(METRICS.amd_spill_stack_instructions.name);
+                            const totalInstructions = analysis.getMetric(METRICS.amd_address_processor_instructions.name);
+                            if (!Number.isFinite(spillStack) || !Number.isFinite(totalInstructions) || totalInstructions <= 0) { return undefined; }
+                            return (spillStack / totalInstructions) * 100;
+                        }
+                    },
+                    {
+                        name: METRICS.amd_spill_stack_cycles.name
+                    }
+                ]
+            },
+            {
+                type: METRIC_SECTION_TYPE.LIST,
+                title: TEXT.analyses.register_spilling.top_section.amd_vl1d_stalls.title,
+                hint: TEXT.analyses.register_spilling.top_section.amd_vl1d_stalls.hint,
+                metrics: [
+                    {
+                        name: METRICS.amd_vl1d_stall_l2_data.name
+                    },
+                    {
+                        name: METRICS.amd_vl1d_stall_l2_request.name
+                    }
+                ]
+            },
+            {
+                type: METRIC_SECTION_TYPE.LIST,
+                title: TEXT.analyses.register_spilling.top_section.amd_scratch_scheduling.title,
+                hint: TEXT.analyses.register_spilling.top_section.amd_scratch_scheduling.hint,
+                metrics: [
+                    {
+                        name: METRICS.amd_scratch_stall_rate.name
+                    },
+                    {
+                        name: METRICS.amd_wavefront_occupancy.name
+                    },
+                    {
+                        name: METRICS.amd_dependency_wait_cycles.name
+                    }
+                ]
+            }
+        ]
         }
     },
     use_restrict: {
@@ -301,6 +442,36 @@ export const ANALYSIS = {
                     ]
                 }
             ],
+            amd: [
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.use_restrict.top_section.amd_loading_activity.title,
+                    hint: TEXT.analyses.use_restrict.top_section.amd_loading_activity.hint,
+                    help_title: 'Use Restrict',
+                    help_text: HELP_TEXTS.amd_use_restrict,
+                    metrics: [
+                        {
+                            name: METRICS.amd_global_read_instructions.name
+                        }
+                    ]
+                },
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.use_restrict.top_section.amd_register_allocation.title,
+                    hint: TEXT.analyses.use_restrict.top_section.amd_register_allocation.hint,
+                    metrics: [
+                        {
+                            name: METRICS.amd_vgprs.name
+                        },
+                        {
+                            name: METRICS.amd_sgprs.name
+                        },
+                        {
+                            name: METRICS.amd_wavefront_occupancy.name
+                        }
+                    ]
+                }
+            ]
         }
     },
     use_shared: {
@@ -356,6 +527,32 @@ export const ANALYSIS = {
                     ]
                 }
             ],
+            amd: [
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.use_shared.top_section.amd_global_memory_activity.title,
+                    hint: TEXT.analyses.use_shared.top_section.amd_global_memory_activity.hint,
+                    help_title: 'Using Shared Memory: Global Memory Activity',
+                    help_text: HELP_TEXTS.amd_shared_global_memory_activity,
+                    metrics: [
+                        { name: METRICS.amd_global_read_instructions.name },
+                        { name: METRICS.amd_vl1d_hit_rate.name },
+                        { name: METRICS.amd_vl1d_access_latency.name },
+                        { name: METRICS.amd_dependency_wait_cycles.name }
+                    ]
+                },
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.use_shared.top_section.amd_existing_lds_activity.title,
+                    hint: TEXT.analyses.use_shared.top_section.amd_existing_lds_activity.hint,
+                    help_title: 'Using Shared Memory: Existing LDS Activity',
+                    help_text: HELP_TEXTS.amd_shared_existing_lds_activity,
+                    metrics: [
+                        { name: METRICS.amd_lds_utilization.name },
+                        { name: METRICS.amd_lds_bank_conflict_rate.name }
+                    ]
+                }
+            ]
         }
     },
     use_texture: {
@@ -443,6 +640,21 @@ export const ANALYSIS = {
                     ]
                 }
             ],
+            amd: [
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.vectorization.top_section.amd_vector_memory_activity.title,
+                    hint: TEXT.analyses.vectorization.top_section.amd_vector_memory_activity.hint,
+                    help_title: 'Vectorization',
+                    help_text: HELP_TEXTS.amd_vectorization,
+                    metrics: [
+                        { name: METRICS.amd_global_read_instructions.name },
+                        { name: METRICS.amd_address_processor_busy.name },
+                        { name: METRICS.amd_wavefront_occupancy.name },
+                        { name: METRICS.amd_dependency_wait_cycles.name }
+                    ]
+                }
+            ]
         }
     },
     warp_divergence: {
@@ -466,6 +678,18 @@ export const ANALYSIS = {
                     ]
                 }
             ],
+            amd: [
+                {
+                    type: METRIC_SECTION_TYPE.LIST,
+                    title: TEXT.analyses.warp_divergence.top_section.amd_lane_participation.title,
+                    hint: TEXT.analyses.warp_divergence.top_section.amd_lane_participation.hint,
+                    help_title: 'Wavefront Divergence',
+                    help_text: HELP_TEXTS.amd_wavefront_divergence,
+                    metrics: [
+                        { name: METRICS.amd_valu_active_threads.name }
+                    ]
+                }
+            ]
         }
     }
 };

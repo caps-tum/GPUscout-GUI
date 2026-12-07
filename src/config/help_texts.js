@@ -121,6 +121,9 @@ To some extent, this is resolved by the compiler using predicate instructions, b
 <b>Recommendations</b>
 Deeply nested conditionals should be avoided wherever possible, with any conditional being recoverged as soon as possible.
 `,
+    warp_thread_participation: `An NVIDIA warp has 32 threads. A value of 32 means that all 32 threads participated in every executed warp instruction.
+<b>What to check when the value is low</b>
+Compare this value with the divergent branch target percentage. If threads take different paths, only the threads on the current path execute its instructions. Participation can also be low without a divergent branch: a predicated instruction executes only for threads whose predicate is true, and a partially filled warp has fewer than 32 threads to begin with.`,
     deadlock: `Deadlocks occur when threads or warps in a program are unable to proceed because they are waiting on resources or conditions that cannot be resolved.
 Even though atomic operations themselves do not inherently cause deadlocks in CUDA kernels since they are guaranteed to complete, improper use of atomic operations in combination with other synchronization mechanisms can lead to deadlocks.`,
     shared_memory: `Shared memory is a faster than global memory and shared among all threads in the same block. It should however only be used for heavily used data, as a shared memory access required both a shared and global memory read, compared to global memory only requiring a global memory read.
@@ -152,5 +155,145 @@ Texture memory is read-only and specifically optimized to accessing data in spat
 When handling data in global, local, shared or texture memory, requests first pass through the L1 cache providing faster access to frequently used data. Requests to main memory are also passed to a second layer L2 cache.
 The hit rates of L1 and L1 caches should always be kept in mind, as low cache hit rates can be an indicator of performance bottlenecks.
 
-More information is available at <a target="_blank" href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#hardware-model">https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#hardware-model</a> and <a target="_blank" href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#device-memory-spaces">https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#device-memory-spaces</a>`
+More information is available at <a target="_blank" href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#hardware-model">https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#hardware-model</a> and <a target="_blank" href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#device-memory-spaces">https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#device-memory-spaces</a>`,
+    amd_spill_stack_activity: `<b>Spill/stack activity</b>
+This category includes stack accesses as well as register spills. Its instruction percentage therefore does not exclusively measure spilling.
+<b>Processing cost</b>
+Spill/Stack Total Cycles measures address processing work. Compare it alongside instruction activity when evaluating changes under the same workload.
+<b>Instruction activity and processing cycles</b>
+Compare the spill/stack instruction count and its percentage together with Spill/Stack Total Cycles. A substantial share accompanied by substantial processing cycles makes spill/stack address-processing work worth investigating.
+<b>Reference</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/conceptual/vector-l1-cache.html#spill-stack-metrics">AMD: Address processing and spill/stack metrics</a>`,
+    amd_vl1d_stalls: `<b>Waiting on L2</b>
+Waiting for returned data and waiting to issue a request identify different points of blocking.
+<b>Performance implications</b>
+Substantial spill/stack activity accompanied by these stalls warrants investigation. However, vL1D also handles other vector memory accesses, so the stalls cannot be attributed exclusively to spilling.
+<b>Reference</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/conceptual/vector-l1-cache.html#vl1d-cache-stall-metrics">AMD: vL1D cache stall metrics</a>`,
+    amd_scratch_scheduling: `<b>Workgroup admission</b>
+Scratch slots can prevent additional workgroups from being admitted while already resident workgroups continue executing.
+    <b>Interpreting occupancy</b>
+A high Scratch Stall Rate does not necessarily imply low occupancy or a large runtime penalty. AMD's profiling example demonstrates scratch-related scheduling stalls alongside high achieved occupancy. Examine Wavefront Occupancy together with the stall rate. 
+    <b>References</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/conceptual/shader-engine.html">AMD: Workgroup scheduling metrics</a>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/conceptual/pipeline-metrics.html">AMD: Wavefront metrics</a>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/tutorial/profiling-by-example.html">AMD: Profiling by example — occupancy limiters</a>`,
+    amd_wavefront_occupancy: `<b>Wavefront residency</b>
+Wavefront Occupancy reports the average number of wavefronts resident on the accelerator during kernel execution. It is a wavefront count, not a percentage.
+<b>Performance implications</b>
+More resident wavefronts can provide additional opportunities to hide instruction and memory latency. However, higher occupancy does not necessarily improve performance.
+Residency can be affected by register and LDS allocation, workgroup size, available parallel work, and scheduling restrictions. This metric alone does not identify the limiting resource.
+<b>Measurement limitation</b>
+Measurements can be inaccurate for kernels shorter than 1 ms.
+<b>References</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/conceptual/pipeline-metrics.html">AMD: Wavefront metrics</a>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.14.0/tutorial/profiling-by-example.html">AMD: Profiling by example — occupancy limiters</a>`,
+    amd_use_restrict: `<b>Restrict and read activity</b>
+A valid __restrict__ annotation provides aliasing information that may allow the compiler to reuse previously loaded values and eliminate redundant loads.
+Compare Global/Generic Read Instructions before and after the change using the same workload. This metric covers the vector memory path and excludes scalar memory loads.
+<b>Register allocation and residency</b>
+These optimizations can also change register allocation. Retaining values for reuse may increase register demand, while other compiler optimizations may reduce it.
+Compare Allocated VGPRs and Allocated SGPRs together with Wavefront Occupancy. Fewer registers do not necessarily increase residency, because allocation granularity and other resource limits also matter.
+<b>Assessing the result</b>
+Use these metrics to understand how the compiled kernel changes. Fewer read instructions with higher occupancy might establish a performance improvement.
+<b>References</b>
+<a target="_blank" href="https://rocm.blogs.amd.com/software-tools-optimization/register-pressure/README.html">AMD: Register pressure in AMD CDNA2 GPUs</a>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD: Vector-memory instruction metrics</a>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/pipeline-metrics.html">AMD: Register allocation and wavefront metrics</a>`,
+    amd_shared_global_memory_activity: `<b>Assessing opportunities for LDS reuse</b>
+Where static analysis identifies reusable data, a low vL1D hit rate together with long access latency provides a reason to investigate loading that data into LDS for reuse.
+<b>Reading the cache metrics</b>
+Requests matching a cache line whose miss is still pending count as hits. A high hit rate therefore does not necessarily mean that data was immediately available. Examine hit rate and latency together.
+<b>Measurement limits</b>
+The cache metrics include other vL1D traffic, such as private-memory accesses, and cannot isolate the reported loads. 
+Use these combinations to guide investigation, then compare execution time to determine whether reuse offsets staging and synchronization costs.
+<b>Reference</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD: Vector L1 cache metrics and hit-on-miss counting</a>`,
+    amd_shared_existing_lds_activity: `<b>Utilization and bank conflicts</b>
+Low LDS Utilization together with a high Bank Conflict Rate suggests that conflict servicing contributes to existing LDS activity. Investigate the access layout before adding further LDS traffic.
+High utilization with a low conflict rate indicates busy LDS execution with comparatively little bank-conflict overhead. It describes a workload that is already well-suited to LDS. Adding more LDS traffic may increase the conflict rate and reduce performance.
+<b>Comparing an LDS implementation</b>
+If global/generic read instructions decrease while LDS utilization rises and the conflict rate remains low, the metrics are consistent with shifting accesses to LDS without introducing substantial relative bank-conflict overhead.
+If both LDS utilization and the conflict rate rise, investigate whether the new access pattern introduces conflicts that offset the benefit of reduced global reads.
+<b>Reference</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/local-data-share.html">AMD: LDS utilization and bank-conflict metrics</a>`,
+   amd_vectorization: `<b>Read instructions and address processing activity</b>
+When static analysis identifies loads that could be combined, substantial Global/Generic Read Instructions together with a high Address Processing Unit Busy percentage provide a reason to investigate whether wider loads can reduce instruction and address processing work.
+Neither metric alone establishes a bottleneck: the instruction count includes generic read instructions as well, and the busy percentage includes other vector memory operations.
+<b>Comparing before and after vectorization</b>
+For the same workload, fewer read instructions together with a lower address-processor busy percentage are consistent with reduced instruction and address-processing work. However, the busy percentage is normalized by total CU cycles, so it must be interpreted alongside kernel execution time.
+<b>Considering wavefront occupancy</b>
+Read the instruction count together with Wavefront Occupancy to assess a possible trade-off. If the instruction count decreases but occupancy also falls, investigate whether increased register allocation or another residency limit offsets the benefit of fewer loads.
+If occupancy remains similar, the instruction reduction has not coincided with a visible loss of average wavefront residency. This still does not guarantee a speedup.
+<b>References</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD: Vector-memory instructions and address processing</a>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/pipeline-metrics.html">AMD: Register allocation and wavefront metrics</a>`,
+    amd_global_atomic_activity: `<b>Instruction count and percentage</b>
+Read the atomic instruction count together with its percentage of global/generic memory instructions. A high percentage indicates that atomics dominate this instruction category.
+<b>Relating instructions to requests</b>
+Consider the instruction activity alongside vL1D atomic requests and Atomic Tag Stall. Substantial activity accompanied by tag stalls strengthens the reason to investigate whether LDS aggregation can reduce blocking.
+A low tag-stall rate does not exclude atomic costs elsewhere in the memory hierarchy.
+<b>Comparing an aggregation implementation</b>
+For the same workload, fewer atomic instructions together with fewer vL1D-L2 atomic requests are consistent with reducing global atomic activity. Compare absolute counts as well as the percentage, since its denominator can also change.
+<b>Measurement scope</b>
+The count includes generic instructions and is not a count of individual active-lane updates.
+<b>Reference</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD: Atomic instruction, request, and stall metrics</a>`,
+    amd_atomic_requests_stalls: `<b>Reading the atomic request path</b>
+The graph shows atomic request counts at three observation points: entry into vL1D after address processing, the vL1D-to-L2 interface, and the L2-to-Infinity-Fabric interface. Arrows indicate request direction.
+These counts describe activity at each interface.
+<b>Locating the reported stall</b>
+Atomic Tag Stall is placed inside vL1D because it measures blocking at that cache's tag lookup stage. It adds a local indication of blocking to the request counts. High tag-stall counts suggest that the vL1D is a bottleneck and should be investigated.
+<b>Interpreting the Fabric edge</b>
+The Fabric count covers requests classified as atomic at that interface. On MI2XX, only requests to fine-grained or uncached allocations are classified as atomic, while atomics requests to coarse-grained allocations are not, so a low or zero value does not establish that global atomics caused no memory traffic.
+The accompanying percentage is the atomic percentage of outgoing L2 write requests, where the high percentage with high absolute count indicates a significant portion of the outgoing L2 write requests are atomic and should be investigated to further reduce memory traffic.
+<b>References</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD: vL1D atomic requests and tag stalls</a>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/l2-cache.html">AMD: L2–Fabric request classifications</a>`,
+    amd_lds_atomic_activity: `<b>Comparing local and global atomic activity</b>
+After introducing LDS aggregation, fewer global/generic atomic instructions and fewer vL1D-L2 atomic requests together with increased LDS Atomic Return Cycles are consistent with shifting part of the atomic work to LDS.
+The increase in LDS cycles is not itself a regression: assess it alongside the reduction in global atomic activity and the change in kernel execution time.
+<b>Coverage limitation</b>
+This metric covers only LDS atomics with return values. A zero value does not establish that no LDS atomics executed, and an aggregation implementation using operations without return values is not captured.
+<b>Interpreting cycles</b>
+If global atomic activity decreases without a speedup, investigate the added LDS work, synchronization, and other execution costs.
+<b>Reference</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/local-data-share.html">AMD: LDS atomic return cycles</a>`,
+    amd_wavefront_divergence: `<b>Relating participation to the reported branches</b>
+When static analysis identifies a branch candidate, low VALU Active Threads provides a reason to investigate whether different execution paths leave lanes inactive.
+However, partially populated wavefronts and boundary conditions can also reduce participation. The metric cannot attribute inactive lanes to a particular branch.
+<b>Interpreting a high average</b>
+An average close to the wavefront size indicates broad participation across the measured VALU execution. It does not rule out divergence in a small region, which may be hidden by the kernel-wide average.
+<b>Comparing implementations</b>
+For the same workload, an increase after restructuring a branch is consistent with greater average lane participation. Compare kernel execution time to determine whether the change improves performance.
+<b>Reference</b>
+<a target="_blank" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/pipeline-metrics.html">AMD: Pipeline metrics and VALU Active Threads</a>`,
+    amd_memory_graph: `
+The complete memory graph shows the kernel's memory instructions, cache requests, and accesses to local and remote memory. Instruction counts describe activity at the kernel side. Request counts describe activity at the cache and memory interfaces. N/A indicates an unavailable measurement.
+
+<strong>Arrows</strong>
+Read arrows point towards the kernel, following the returned data. Write arrows point towards memory. Separate atomic arrows follow the request direction. For paired arrows, writes appear above and reads below. Beyond L2, the write count includes atomic requests. The LDS and scalar instruction arrows show instruction activity without separating reads and writes.
+<strong>Local Data Share (LDS)</strong>
+LDS is on-chip memory used by work-items in the same workgroup to share data. It has its own access path and is therefore shown separately from vL1D and L2. The LDS instruction count includes reads, writes, atomics, and shuffle operations.
+<a href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/local-data-share.html">AMD documentation: Local Data Share</a>
+<strong>Global / Generic Memory</strong>
+This node shows global and generic vector memory instruction activity. Generic instructions can address more than one address space, so this category is not limited to global memory accesses. Read and write instructions are shown on the connection to the kernel. Atomic instructions are shown inside the node. The connection to vL1D represents the vector memory path.
+<a href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD documentation: Vector memory instruction mix</a>
+<strong>Private / Spill-Stack Memory</strong>
+Private memory holds data belonging to an individual work-item. The displayed counts cover spill and stack memory instructions, including accesses caused by register spilling. This traffic shares the vector-memory path with global accesses.
+<a href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD documentation: Spill / stack metrics</a>
+<strong>Scalar Memory and sL1D</strong>
+Scalar memory refers to the scalar instruction path. Typical accesses include kernel arguments, uniformly accessed HIP __constant__ data, and other data that the compiler can establish is uniform. The scalar L1 data cache (sL1D) caches scalar accesses and is backed by L2. Multiple CUs share an sL1D; on MI2XX, it is shared by two CUs. 
+<a href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/shader-engine.html#scalar-l1-data-cache-sl1d">AMD documentation: Scalar L1 Data Cache</a>
+<strong>Vector Memory and vL1D</strong>
+The vL1D handles vector memory operations. Its address processing unit combines accesses through coalescing before cache lookup. The incoming read, write, and atomic counts shown inside vL1D are measured after this step. Global and private accesses share these counters. Their unlabeled connections to vL1D therefore show the paths without assigning a separate request count to either one.
+The vL1D-L2 connections show outgoing read, write, and atomic requests.
+<a href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/vector-l1-cache.html">AMD documentation: Vector L1 Cache</a>
+<strong>L2 Cache</strong>
+L2 is shared across the device and serves several clients, including vL1D, sL1D, and instruction caches. Its hit rate includes all clients, even those not drawn here. Both vL1D and L2 count a request matching an outstanding cache-line miss as a hit. A high hit rate therefore does not necessarily mean that the requested data was immediately available. This convention differs from sL1D.
+<a href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/l2-cache.html">AMD documentation: L2 Cache</a>
+<strong>Memory Destinations</strong>
+The graph groups outgoing L2 requests by destination: Local HBM or Remote Memory. For each destination, the upper value counts write and atomic requests, and the lower value counts read requests. Global atomics do not always appear as atomic requests on this interface. On MI2XX, Fabric classifies requests as atomic when they target non-write-cacheable memory, such as fine-grained or uncached allocations. Other global atomics can generate ordinary memory reads or writes instead.
+<a href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.2.0/conceptual/l2-cache.html#l2-fabric-transactions">AMD documentation: L2-Fabric Transactions</a>
+`
 };

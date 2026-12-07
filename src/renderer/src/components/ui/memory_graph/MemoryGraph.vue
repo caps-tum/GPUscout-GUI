@@ -4,7 +4,7 @@ Component for a memory graph
 Author: Tobias Stuckenberger
 -->
 <template>
-    <div class="flex min-w-72 flex-col" :class="[getOrderClass(), { 'w-max min-w-full': fitPopup }]">
+    <div class="flex min-w-72 flex-col" :class="[getOrderClass(), { 'mx-auto w-max': fitPopup }]">
         <div class="flex flex-col overflow-auto rounded p-2 pt-1" :class="noBackground ? '' : 'bg-secondary/50'">
             <div class="flex flex-shrink-0 flex-row items-start justify-between space-x-1">
                 <div class="flex min-w-0 items-center gap-2">
@@ -145,16 +145,12 @@ function getOrderClass() {
 function getGridStyle() {
     // Fill the popup while keeping graph rows compact.
     if (props.fitPopup) {
-        const columns = props.graph.content.map((_, index) => {
-            if (index % 2 !== 0) return 'minmax(max-content, 0.7fr)';
-            return index === 2 ? 'minmax(max-content, 1.4fr)' : 'minmax(max-content, 1fr)';
-        });
         const rowTracks = Array.from({ length: props.graph.rows }, (_, index) => {
-            if (index % 2 === 0) return 'minmax(60px, auto)';
-            return index === 3 ? 'minmax(44px, auto)' : '10px';
+            if (index % 2 === 0 || index === 7) return 'minmax(48px, auto)';
+            return index === 3 ? '42px' : '8px';
         });
         return {
-            'grid-template-columns': columns.join(' '),
+            'grid-template-columns': `repeat(${props.graph.content.length}, max-content)`,
             'grid-template-rows': rowTracks.join(' ')
         };
     }

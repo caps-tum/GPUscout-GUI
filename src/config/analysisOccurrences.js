@@ -47,6 +47,10 @@ export class DatatypeConversionOccurrence extends Occurrence {
     }
 
     recommendations() {
+        if (this.data.vendor === 'amd') {
+            return 'A conversion in a hot loop adds instructions on each iteration and can delay operations that need the converted value.\n\nTrace the value through this expression and check whether it can stay in one type. Remove a redundant cast or move a loop-invariant conversion outside the loop. Preserve the required precision, range, and rounding behavior.';
+        }
+
         let stalls = '- Short scoreboard stalls\n- Mio Throttle stalls';
         if (this.type === 'F2F') {
             stalls = '- Short scoreboard stalls\n- Mio Throttle stalls\n- Tex Throttle stalls';
@@ -93,6 +97,13 @@ export class GlobalAtomicsOccurrence extends Occurrence {
     }
 
     recommendations() {
+        if (this.data.vendor === 'amd') {
+            if (!this.isGlobalAtomic) {
+                return 'When work-items update the same LDS address, those updates must take turns.\n\nCheck whether several work-items update the same LDS location. If the updates can be combined safely, accumulate them per work-item or per wavefront before updating LDS. Synchronize before other work-items consume the aggregate.';
+            }
+            const where = this.isInForLoop ? 'Check whether loop iterations update the same destination.' : 'Check whether work-items in this workgroup update the same destination.';
+            return `Concurrent atomic updates to the same global address must take turns.\n\n${where} If intermediate updates and individual return values are unused and regrouping preserves the result, combine updates locally and issue fewer global atomic updates. Use registers within a work-item and LDS for aggregation within a workgroup. Preserve cross-workgroup visibility requirements.`;
+        }
         return `The use of global or shared atomics can lead to increases in LG Throttle, MIO Throttle, as well as long scoreboard stalls. In the case of high LG Throttle, but low MIO Throttle stalls, shared atomics should be used, with global atomics being recommended in cases of high MIO Throttle stalls, but low LG Throttle and long scoreboard stalls.
 If high values are seen in all three stall reasons, try to switch between global and shared atomics and compare the results.
 
@@ -182,6 +193,10 @@ export class RegisterSpillingOccurrence extends Occurrence {
     }
 
     recommendations() {
+        if (this.data.vendor === 'amd') {
+           return 'A spill store and a later reload add private memory traffic. Instructions that consume the reloaded value may have to wait for it.\n\nTrace the value at this instruction to its definition and last use. Try moving the definition closer to its use, reducing loop unrolling, or processing fewer values at once. If the access comes from a private array, check whether its indices can be resolved at compile time.';
+        }
+
         return `Register spilling happens in cases where more registers are needed than are available, so register data gets "spilled" to local memory. This can impact performance by leading to increasing memory traffic and instruction count. There are multiple cases to consider:
 - <b>Bandwith limitation</b>: Code is considered bandwidth-limited in case a high percentage of L2 queries are issued due to local memory. This can be resolved by increasing L1 cache size, increasing available registers by thread, decreasing register usage or using non-caching loads for global memory.
 - <b>Instruction limitation</b>: Code is considered instruction-limited in case a large fraction of instructions issued are due to local memory. This can be resolved by increasing available registers by thread, decreasing register usage or using non-caching loads for global memory.
@@ -256,6 +271,9 @@ export class UseRestrictOccurrence extends Occurrence {
     }
 
     recommendations() {
+        if (this.data.vendor === 'amd') {
+            return 'A write through one pointer can force a later read through another pointer to fetch the value again if the compiler cannot rule out overlap.\n\nTrace this load to its HIP pointer parameter. Add <code>__restrict__</code> only if every call satisfies the non-aliasing contract. Check for overlapping slices and writes through other pointers. When aliasing is allowed, keep the original declaration.';
+        }
         return `By marking pointers with the __restrict__ keyword, the compiler will be informed that data written through a pointer will not be read by another pointer, which allows for more aggressive optimizations and often leads to performance gains.
 This means that restrict should be used whenever available, the only exception being in cases of already high register pressure. As using the __restrict__ keyword can further increase total used registers, it should not be used when the used register count is already near total available registers.
 
@@ -375,6 +393,13 @@ export class UseSharedOccurrence extends Occurrence {
     }
 
     recommendations() {
+        if (this.data.vendor === 'amd') {
+           if (this.isSharedMemory || this.data.uses_LDS_bit || this.data.instruction_type === 'lds_write') {
+                return 'LDS staging adds a copy and can require workgroup synchronization. The reuse must be sufficient to offset this work.\n\nLDS is already used here. Check that work-items have finished filling the tile before their peers read it, and synchronize again before reusing the buffer if readers may still be active.';
+            }
+            return 'When several work-items each reload the same tile, they repeat the global loads. With cooperative staging, each work-item can load a different part of the tile for the whole group to reuse.\n\nCheck who reuses the data from this load. Keep a value in a register when only one work-item reuses it. When several work-items in a workgroup reuse the same tile, load it cooperatively into LDS, use a workgroup barrier before reading it, and handle partial tiles at the boundary.';
+        }
+
         return `Shared memory is faster than global memory and should be used when data is used frequently. This can be checked for example by looking at the number of computation instructions and global loads the current register is involved in. If the register is used in more computation instructions than global loads, the use of shared memory is encouraged. The relevant section in the source code should also be considered to confirm that the relevant data is used frequently.
 
 If the load instruction is inside a for loop, shared memory could also improve performance.
@@ -556,6 +581,13 @@ export class VectorizationOccurrence extends Occurrence {
     }
 
     recommendations() {
+        if (this.data.vendor === 'amd') {
+            if (this.adjacentMemoryAccesses <= 1) {
+                return 'A wider load can replace several narrow loads when the work-item actually needs the additional elements.\n\nCheck the width of the generated load before widening it. Keep scalar handling for misaligned addresses or tail elements when a wider load would cross the valid range.';
+            }
+            return 'If one work-item reads four consecutive 32-bit elements, a suitably aligned 128-bit load can fetch all four in one instruction.\n\nCheck that the flagged loads read adjacent elements for the same work-item and that the address meets the alignment of the proposed wider type. Use an aligned vector load for complete groups and a scalar path for any remaining elements.';
+        }
+
         return `Using vectorized loads can both improve performance and reduce total instructions as one instruction can replace multiple individual load instructions. Additional effects of using vectorized loads include slightly increased long scoreboard stalls, as well as a decreased ocupancy, so these metrics should be kept in mind before and after making changes. The total number of instructions and number of global load instructions should go down however, and can be used as a metric for the effectiveness of a change. Vectorized loads should only be avoided in cases of high register usage, as they can increase register pressure.`;
     }
 
@@ -614,6 +646,10 @@ export class WarpDivergenceOccurrence extends Occurrence {
     }
 
     recommendations() {
+        if (this.data.vendor === 'amd') {
+            return 'If both paths run for the same wavefront, each path executes with the lanes for the other path masked off.\n\nCheck whether work-items in the same wavefront take different paths at this branch. If the branch only handles boundary elements, consider separating the interior from the boundary. For other input-dependent branches, group work with the same outcome where the algorithm permits it.';
+        }
+        
         return `Diverging branches can impact performance negatively and thus should be avoided where possible. Along with general performance improvements, total stalls, as well as IMC and long scoreboard stalls can also decrease when problematic in the current line.`;
     }
 
