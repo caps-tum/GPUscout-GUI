@@ -250,114 +250,124 @@ export const MEMORY_GRAPH_DEFINITION = {
     ).makeLarge(),
     
     // Show atomic requests at each interface and tag stalls within vL1D.
-    // amd_atomics: new MemoryGraph(
-    //     1,
-    //     [new Node(new NodeTextContent('Vector Memory\nRequests'))],
-    //     [new Arrow(METRICS.amd_vl1d_atomic_requests.name).setDirection(DIRECTION.RIGHT)],
-    //     [
-    //         new Node(
-    //             new NodeTextContent('vL1D'),
-    //             new NodeMetricContent(METRICS.amd_vl1d_atomic_tag_stall.name, '{value} atomic tag stall', '{comp_value} vs {value} atomic tag stall')
-    //         )
-    //     ],
-    //     [new Arrow(METRICS.amd_vl1d_l2_atomic_requests.name).setDirection(DIRECTION.RIGHT)],
-    //     [new Node(new NodeTextContent('L2 Cache'))],
-    //     [new Arrow(METRICS.amd_l2_fabric_atomic_requests.name).setDirection(DIRECTION.RIGHT)],
-    //     [
-    //         new Node(
-    //             new NodeTextContent('Infinity Fabric'),
-    //             new NodeMetricContent(METRICS.amd_l2_fabric_atomic_share.name, '{value} of outgoing\nL2 write requests', '{comp_value} vs {value} of outgoing\nL2 write requests'),
-    //             // new NodeTextContent('Atomic classification only', false)
-    //         )
-    //     ]
-    // ),
-    // // AMD
-    // amd_complete: new MemoryGraph(
-    //     7,
-    //     // Kernel.
-    //     [new Node(new NodeTextContent('Kernel')).setRowSpan(7)],
-    //     // Instruction activity.
-    //     [
-    //         new Arrow(METRICS.amd_lds_instructions.name),
-    //         new Arrow(METRICS.amd_global_write_instructions.name, METRICS.amd_global_read_instructions.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
-    //         new Arrow(METRICS.amd_private_write_instructions.name, METRICS.amd_private_read_instructions.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
-    //         new Arrow(METRICS.amd_scalar_memory_instructions.name).addSpaceAbove()
-    //     ],
-    //     // Memory activity categories.
-    //     [
-    //         new Node(new NodeTextContent('LDS / Shared Memory')),
-    //         new Node(
-    //             new NodeTextContent('Global / Generic'),
-    //             new NodeMetricContent(METRICS.amd_global_atomic_instructions.name, 'Atomic instructions: {value}', 'Atomic instructions: {comp_value} vs {value}')
-    //         ).addSpaceAbove(),
-    //         new Node(new NodeTextContent('Private / Spill Stack')).addSpaceAbove(),
-    //         new Node(new NodeTextContent('Scalar Memory')).addSpaceAbove()
-    //     ],
-    //     // Unlabeled vector connections identify paths, not separate request counts.
-    //     [
-    //         new Spacer(),
-    //         new Arrow().addSpaceAbove(),
-    //         new Arrow().addSpaceAbove(),
-    //         new Arrow(METRICS.amd_scalar_l1_read_requests.name).setDirection(DIRECTION.LEFT).addSpaceAbove()
-    //     ],
-    //     // Vector and scalar caches.
-    //     [
-    //         new Spacer(),
-    //         new Node(
-    //             new NodeTextContent('vL1D'),
-    //             new NodeMetricContent(METRICS.amd_vl1d_hit_rate.name, 'Hit rate: {value}', 'Hit rate: {comp_value} vs {value}')
-    //         ).setRowSpan(3).addSpaceAbove(),
-    //         new Node(
-    //             new NodeTextContent('sL1D'),
-    //             new NodeMetricContent(METRICS.amd_scalar_l1_hit_rate.name, '{value} hit rate', '{comp_value} vs {value} hit rate')
-    //         ).addSpaceAbove()
-    //     ],
-    //     // Cache–L2 interfaces.
-    //     [
-    //         new Spacer(),
-    //         new Arrow(METRICS.amd_vl1d_l2_read_requests.name).setLabel('Read').setDirection(DIRECTION.LEFT).addSpaceAbove(),
-    //         new Arrow(METRICS.amd_vl1d_l2_write_requests.name).setLabel('Write'),
-    //         new Arrow(METRICS.amd_vl1d_l2_atomic_requests.name).setLabel('Atomic'),
-    //         new Arrow(METRICS.amd_scalar_l2_read_requests.name).setLabel('Read').setDirection(DIRECTION.LEFT).addSpaceAbove()
-    //     ],
-    //     // L2 hit rate covers all clients.
-    //     [
-    //         new Spacer(),
-    //         new Node(
-    //             new NodeTextContent('L2 Cache'),
-    //             new NodeMetricContent(METRICS.amd_l2_hit_rate.name, '{value} hit rate', '{comp_value} vs {value} hit rate'),
-    //             new NodeTextContent('All clients', false)
-    //         ).setRowSpan(5).addSpaceAbove()
-    //     ],
-    //     // Fabric totals are calculated by the metric definitions.
-    //     [
-    //         new Spacer(),
-    //         new Spacer(),
-    //         new Spacer(),
-    //         new Arrow(METRICS.amd_l2_fabric_write_atomic_requests.name, METRICS.amd_l2_fabric_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
-    //         new Spacer(),
-    //         new Spacer()
-    //     ],
-    //     // Fabric routes requests to local or remote memory.
-    //     [
-    //         new Spacer(),
-    //         new Node(new NodeTextContent('Infinity Fabric')).setRowSpan(5).addSpaceAbove()
-    //     ],
-    //     // Destination-specific requests.
-    //     [
-    //         new Spacer(),
-    //         new Arrow(METRICS.amd_l2_hbm_write_atomic_requests.name, METRICS.amd_l2_hbm_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
-    //         new Spacer(),
-    //         new Spacer(),
-    //         new Arrow(METRICS.amd_l2_remote_write_atomic_requests.name, METRICS.amd_l2_remote_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove()
-    //     ],
-    //     // Memory destinations.
-    //     [
-    //         new Spacer(),
-    //         new Node(new NodeTextContent('Local HBM')).addSpaceAbove(),
-    //         new Spacer(),
-    //         new Spacer(),
-    //         new Node(new NodeTextContent('Remote Memory')).addSpaceAbove()
-    //     ]
-    // ).makeLarge()
+    amd_atomics: new MemoryGraph(
+        1,
+        [new Node(new NodeTextContent('Vector Memory\nRequests'))],
+        [new Arrow(METRICS.amd_vl1d_atomic_requests.name).setDirection(DIRECTION.RIGHT)],
+        [
+            new Node(
+                new NodeTextContent('vL1D'),
+                new NodeMetricContent(METRICS.amd_vl1d_atomic_tag_stall.name, '{value} atomic tag stall', '{comp_value} vs {value} atomic tag stall')
+            )
+        ],
+        [new Arrow(METRICS.amd_vl1d_l2_atomic_requests.name).setDirection(DIRECTION.RIGHT)],
+        [new Node(new NodeTextContent('L2 Cache'))],
+        [new Arrow(METRICS.amd_l2_fabric_atomic_requests.name).setDirection(DIRECTION.RIGHT)],
+        [
+            new Node(
+                new NodeTextContent('Infinity Fabric'),
+                new NodeMetricContent(METRICS.amd_l2_fabric_atomic_share.name, '{value} of outgoing\nL2 write requests', '{comp_value} vs {value} of outgoing\nL2 write requests'),
+                // new NodeTextContent('Atomic classification only', false)
+            )
+        ]
+    ),
+    // AMD
+    amd_complete: new MemoryGraph(
+        9,
+        // Kernel.
+        [new Node(new NodeTextContent('Kernel')).setRowSpan(9)],
+        // Instruction activity.
+        [
+            new Arrow(METRICS.amd_lds_instructions.name),
+            new Arrow(METRICS.amd_global_write_instructions.name, METRICS.amd_global_read_instructions.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+            new Arrow(METRICS.amd_private_write_instructions.name, METRICS.amd_private_read_instructions.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+            new Spacer(),
+            new Arrow(METRICS.amd_scalar_memory_instructions.name).addSpaceAbove(),
+            new Spacer()
+        ],
+        // Memory activity categories.
+        [
+            new Node(new NodeTextContent('LDS / Shared Memory')),
+            new Node(
+                new NodeTextContent('Global / Generic'),
+                new NodeMetricContent(METRICS.amd_global_atomic_instructions.name, '{value} atomic instructions', '{comp_value} vs {value} atomic instructions')
+            ).addSpaceAbove(),
+            new Node(new NodeTextContent('Private / Spill Stack')).addSpaceAbove(),
+            new Spacer(),
+            new Node(new NodeTextContent('Scalar Memory')).addSpaceAbove(),
+            new Spacer()
+        ],
+        // Unlabeled vector connections identify paths, not separate request counts.
+        [
+            new Spacer(),
+            new Arrow().addSpaceAbove(),
+            new Arrow().addSpaceAbove(),
+            new Spacer(),
+            new Arrow(METRICS.amd_scalar_l1_non_read_requests.name, METRICS.amd_scalar_l1_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+            new Spacer()
+        ],
+        // Vector and scalar caches.
+        [
+            new Spacer(),
+            new Node(
+                new NodeTextContent('vL1D'),
+                new NodeMetricContent(METRICS.amd_vl1d_hit_rate.name, '{value} hit rate', '{comp_value} vs {value} hit rate')
+            ).setRowSpan(3).addSpaceAbove(),
+            new Node(
+                new NodeTextContent('sL1D'),
+                new NodeMetricContent(METRICS.amd_scalar_l1_hit_rate.name, '{value} hit rate', '{comp_value} vs {value} hit rate')
+            ).setRowSpan(3).addSpaceAbove()
+        ],
+        // Cache–L2 interfaces.
+        [
+            new Spacer(),
+            new Arrow(METRICS.amd_vl1d_l2_write_requests.name, METRICS.amd_vl1d_l2_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+            new Spacer(),
+            new Arrow(METRICS.amd_vl1d_l2_atomic_requests.name).setLabel('Atomic'),
+            new Arrow(METRICS.amd_scalar_l2_write_requests.name, METRICS.amd_scalar_l2_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+            new Arrow(METRICS.amd_scalar_l2_atomic_requests.name).setDirection(DIRECTION.RIGHT).setLabel('Atomic').addSpaceAbove()
+        ],
+        // L2 hit rate covers all clients.
+        [
+            new Spacer(),
+            new Node(
+                new NodeTextContent('L2 Cache'),
+                new NodeMetricContent(METRICS.amd_l2_hit_rate.name, '{value} hit rate', '{comp_value} vs {value} hit rate'),
+            ).setRowSpan(7).addSpaceAbove()
+        ],
+        // // Fabric totals are calculated by the metric definitions.
+        // [
+        //     new Spacer(),
+        //     new Spacer(),
+        //     new Spacer(),
+        //     new Arrow(METRICS.amd_l2_fabric_write_atomic_requests.name, METRICS.amd_l2_fabric_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+        //     new Spacer(),
+        //     new Spacer()
+        // ],
+        // // Fabric routes requests to local or remote memory.
+        // [
+        //     new Spacer(),
+        //     new Node(new NodeTextContent('Infinity Fabric')).setRowSpan(5).addSpaceAbove()
+        // ],
+        // Destination-specific requests.
+        [
+            new Spacer(),
+            new Spacer(),
+            new Spacer(),
+            new Arrow(METRICS.amd_l2_hbm_write_atomic_requests.name, METRICS.amd_l2_hbm_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+            new Spacer(),
+            new Arrow(METRICS.amd_l2_remote_write_atomic_requests.name, METRICS.amd_l2_remote_read_requests.name).setDirection(DIRECTION.BOTH).addSpaceAbove(),
+            new Spacer()
+        ],
+        // Memory destinations.
+        [
+            new Spacer(),
+            new Spacer(),
+            new Spacer(),
+            new Node(new NodeTextContent('Local HBM')).addSpaceAbove(),
+            new Spacer(),
+            new Node(new NodeTextContent('Remote Memory')).addSpaceAbove(),
+            new Spacer()
+        ]
+    ).makeLarge()
 };

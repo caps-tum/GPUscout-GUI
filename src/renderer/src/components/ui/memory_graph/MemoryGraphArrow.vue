@@ -20,8 +20,10 @@ Author: Tobias Stuckenberger
             <div
                 class="whitespace-nowrap border-b border-black px-2 pb-1 text-center text-sm text-text"
                 :class="getArrowClass()"
-                v-html="(comparisonAnalysisData !== undefined ? getTitle(true) + ' vs ' : '') + getTitle(false)"
-            ></div>
+            >
+                <template v-if="arrow.label">{{ arrow.label }}: </template>
+                <span v-html="(comparisonAnalysisData !== undefined ? getTitle(true) + ' vs ' : '') + getTitle(false)"></span>
+            </div>
             <div
                 v-if="arrow.metricBottom"
                 class="whitespace-nowrap border-t border-black px-2 pt-1 text-center text-sm text-text"

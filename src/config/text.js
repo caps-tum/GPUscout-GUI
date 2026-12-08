@@ -143,6 +143,10 @@ Lines highlighted in blue correspond to general information, while lines marked 
                         title: 'Conversion share of executed thread instructions',
                         hint: 'Percentage of all predicated-on thread instructions that are conversions. The value in parentheses is the number of executed conversion thread instructions.'
                     }
+                },
+                amd_conversion_activity:{
+                    title: 'Conversion activity',
+                    hint: 'Type conversion instructions, and percentage relative to all VALU instructions, together with overall VALU utilization.'
                 }
             }
         },
@@ -155,6 +159,18 @@ Lines highlighted in blue correspond to general information, while lines marked 
                     title: 'Static atomic instructions',
                     hint: 'Counts global and shared atomic add instructions detected in PTX. An instruction inside a loop is counted once.'
                     
+                },
+                amd_global_atomic_activity: {
+                    title: 'Global Atomic Activity',
+                    hint: 'Global/generic atomic instruction count and its percentage of global/generic memory instructions.'
+                },
+                amd_atomic_requests_stalls: {
+                    title: 'Global Atomic Requests and Stalls',
+                    hint: 'Atomic requests at successive memory interfaces and associated vL1D tag stalls.'
+                },
+                amd_lds_atomic_activity: {
+                    title: 'Existing LDS Atomic Activity',
+                    hint: 'Cycles spent on existing LDS atomic operations with return values.'
                 }
             }
         },
@@ -174,6 +190,10 @@ Lines highlighted in blue correspond to general information, while lines marked 
                 load_analysis: {
                     title: 'Load analysis',
                     hint: 'Usage of (load) instructions in the kernel.'
+                },
+                amd_vector_memory_activity: {
+                    title: 'Vector Memory Activity',
+                    hint: 'Global/generic read instructions, address processing unit activity, and wavefront residency.'
                 }
             }
         },
@@ -185,7 +205,19 @@ Lines highlighted in blue correspond to general information, while lines marked 
                 lmem_impact: {
                     title: 'Performance impact of local memory',
                     hint: 'Registers are spilled to local memory, which can degrade performance. High values in any of the following categories indicate optimization potential'
-                }
+                },
+                amd_spill_stack_activity: {
+                    title: 'Spill/Stack Activity and Impact',
+                    hint: 'Spill/stack instruction count, its percentage of address-processor instructions, and associated processing cycles.'
+                },
+                amd_vl1d_stalls: {
+                    title: 'vL1D Stall Analysis',
+                    hint: 'Stalls while waiting for L2 data or an opportunity to issue requests to L2.'
+                },
+                amd_scratch_scheduling: {
+                    title: 'Scratch-Related Scheduling',
+                    hint: 'Scratch-related workgroup admission stalls and achieved wavefront residency.'
+                },
             }
         },
         use_shared: {
@@ -198,6 +230,14 @@ Lines highlighted in blue correspond to general information, while lines marked 
                     title: 'Global and shared memory activity',
                     hint: 'A comparison of the current usage of global and shared memory.'
                 },
+                amd_global_memory_activity: {
+                    title: 'Global Memory Activity',
+                    hint: 'Global/generic read instruction activity and overall vL1D cache behavior.'
+                },
+                amd_existing_lds_activity: {
+                    title: 'Existing LDS Activity',
+                    hint: 'Existing LDS utilization and bank conflict overhead.'
+                }
             }
         },
         warp_divergence: {
@@ -210,6 +250,22 @@ Lines highlighted in blue correspond to general information, while lines marked 
                 participating_threads: {
                     title: 'Average predicated-on threads per warp instruction',
                     hint: 'Average number of active threads that execute each warp instruction with their predicate enabled. Predication can reduce this value even without a divergent branch.'
+                },
+                amd_lane_participation: {
+                    title: 'VALU Lane Participation',
+                    hint: 'Wavefront lane participation as context for the reported branch candidates.'
+                }
+            }
+        },
+        use_restrict: {
+            top_section: {
+                amd_loading_activity: {
+                    title: 'Loading Activity',
+                    hint: 'Global/generic vector memory read instruction activity.'
+                },
+                amd_register_allocation: {
+                    title: 'Register Allocation and Residency',
+                    hint: 'Allocated vector and scalar registers, together with achieved wavefront residency.'
                 }
             }
         }
